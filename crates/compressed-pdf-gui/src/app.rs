@@ -16,6 +16,8 @@ pub const APP_NAME: &str = "Compressed PDF";
 /// Fenstertitel: Programmname plus Verfahren, damit sofort erkennbar ist, dass
 /// nicht nur die Auflösung reduziert wird.
 pub const WINDOW_TITLE: &str = "Compressed PDF – Smart MRC Compression";
+/// Projekt-Website (GitHub Pages).
+pub const WEBSITE: &str = "https://marduk4all.github.io/compressed-pdf/";
 const EXTENSIONS: [&str; 6] = ["png", "jpg", "jpeg", "tif", "tiff", "pdf"];
 
 pub enum Status {
@@ -594,6 +596,13 @@ impl eframe::App for App {
                             self.lang = lang;
                         }
                     }
+                    ui.separator();
+                    // Deutsche Seite unter /de/, englische unter der Wurzel.
+                    let url = match self.lang {
+                        Lang::De => format!("{WEBSITE}de/"),
+                        Lang::En => WEBSITE.to_string(),
+                    };
+                    ui.hyperlink_to(RichText::new("Website").color(theme::ACCENT), &url).on_hover_text(&url);
                 });
             });
         });
