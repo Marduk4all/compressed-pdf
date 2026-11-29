@@ -1,8 +1,8 @@
 // Programm-Icon von Compressed PDF und die Entwürfe dazu (rot, Aufbau wie
 // Leveled Audio / Ducked Audio).
 //
-// Offizielles Icon (Entwurf F2 „Shrink to center“: große PDF-Datei schrumpft
-// zur kleinen, vier Pfeile nach innen):
+// Offizielles Icon (Entwurf H2 „Press, dark“: eine Hydraulikpresse drückt den
+// Schriftzug „PDF“ flach – auch bei 32 px noch erkennbar):
 //   swift scripts/make-icon.swift --assets   → assets/icon.png (1024) und assets/icon-256.png
 // Alle Entwürfe zum Vergleich:
 //   swift scripts/make-icon.swift [Zielordner]   (Default: out/icons)
@@ -249,7 +249,165 @@ do {
     try! sheet.representation(using: .png, properties: [:])!.write(to: outDir.appendingPathComponent("mix-overview.png"))
 }
 
-if assetsMode, let f2 = mixes.first(where: { $0.0 == "F2" })?.2 {
+// Entwürfe G: wenige große Formen, auch bei 16–32 px lesbar
+func bold(_ s: String, _ size: CGFloat, _ c: NSColor, center p: NSPoint, kern: CGFloat = 0, scaleY: CGFloat = 1) {
+    let f = NSFont.systemFont(ofSize: size, weight: .black)
+    let a = NSAttributedString(string: s, attributes: [.font: f, .foregroundColor: c, .kern: kern])
+    let sz = a.size()
+    let cg = NSGraphicsContext.current!.cgContext
+    cg.saveGState()
+    cg.translateBy(x: p.x, y: p.y); cg.scaleBy(x: 1, y: scaleY)
+    a.draw(at: NSPoint(x: -sz.width / 2, y: -sz.height / 2))
+    cg.restoreGState()
+}
+func tri(_ a: NSPoint, _ b: NSPoint, _ c: NSPoint, _ col: NSColor) {
+    let t = NSBezierPath(); t.move(to: a); t.line(to: b); t.line(to: c); t.close(); col.setFill(); t.fill()
+}
+
+var gs: [(String, String, NSBitmapImageRep)] = []
+// G1 – großes Dokument mit PDF, dicke Keile oben/unten drücken es zusammen
+gs.append(("G1", "Big PDF, bold wedges", render { cg in
+    let r = NSRect(x: 262, y: 300, width: 500, height: 424)
+    shadowed(cg, 24, 0.3) { white.setFill(); page(r, ear: 120).fill() }
+    rgb(245, 200, 195).setFill(); earTri(r, ear: 120).fill()
+    bold("PDF", 190, top, center: NSPoint(x: 505, y: 540))
+    tri(NSPoint(x: 392, y: 140), NSPoint(x: 632, y: 140), NSPoint(x: 512, y: 270), white)
+    tri(NSPoint(x: 392, y: 884), NSPoint(x: 632, y: 884), NSPoint(x: 512, y: 754), white)
+}))
+// G2 – große Schrift „PDF“, von oben und unten flachgedrückt
+gs.append(("G2", "Squashed letters", render { _ in
+    bold("PDF", 330, white, center: NSPoint(x: 512, y: 522), kern: -8, scaleY: 0.62)
+    tri(NSPoint(x: 412, y: 160), NSPoint(x: 612, y: 160), NSPoint(x: 512, y: 300), white)
+    tri(NSPoint(x: 412, y: 864), NSPoint(x: 612, y: 864), NSPoint(x: 512, y: 724), white)
+}))
+// G3 – hohe Seite (blass) und flachgepresste Seite (kräftig) nebeneinander
+gs.append(("G3", "Tall page to flat page", render { cg in
+    let tall = NSRect(x: 190, y: 190, width: 290, height: 640)
+    white.withAlphaComponent(0.35).setFill(); page(tall, ear: 90).fill()
+    let flat = NSRect(x: 560, y: 560, width: 290, height: 270)
+    shadowed(cg, 22, 0.3) { white.setFill(); page(flat, ear: 80).fill() }
+    rgb(245, 200, 195).setFill(); earTri(flat, ear: 80).fill()
+    bold("PDF", 100, top, center: NSPoint(x: 700, y: 700))
+    arrow(from: NSPoint(x: 600, y: 230), to: NSPoint(x: 600, y: 500), width: 58, head: 120, color: white)
+}))
+// G4 – Schraubzwinge: dicker weißer Bügel presst ein Dokument
+gs.append(("G4", "Clamp", render { cg in
+    let doc = NSRect(x: 330, y: 380, width: 364, height: 300)
+    shadowed(cg, 22, 0.3) { white.setFill(); page(doc, ear: 90).fill() }
+    rgb(245, 200, 195).setFill(); earTri(doc, ear: 90).fill()
+    bold("PDF", 128, top, center: NSPoint(x: 505, y: 540))
+    let frame = NSBezierPath(); frame.lineWidth = 60; frame.lineJoinStyle = .round; frame.lineCapStyle = .round
+    frame.move(to: NSPoint(x: 512, y: 300)); frame.line(to: NSPoint(x: 512, y: 230)); frame.line(to: NSPoint(x: 250, y: 230))
+    frame.line(to: NSPoint(x: 250, y: 830)); frame.line(to: NSPoint(x: 512, y: 830)); frame.line(to: NSPoint(x: 512, y: 760))
+    shadowed(cg, 16, 0.25) { rgb(70, 18, 24).setStroke(); frame.stroke() }
+    rgb(70, 18, 24).setFill()
+    NSBezierPath(roundedRect: NSRect(x: 412, y: 300, width: 200, height: 56), xRadius: 14, yRadius: 14).fill()
+    NSBezierPath(roundedRect: NSRect(x: 412, y: 704, width: 200, height: 56), xRadius: 14, yRadius: 14).fill()
+}))
+// G5 – Dokument mit großem „MB“ durchgestrichen? Nein: Dokument + großer Pfeil nach unten mit „KB“-Plakette
+gs.append(("G5", "PDF with size badge", render { cg in
+    let r = NSRect(x: 230, y: 180, width: 470, height: 600)
+    shadowed(cg, 24, 0.3) { white.setFill(); page(r, ear: 130).fill() }
+    rgb(245, 200, 195).setFill(); earTri(r, ear: 130).fill()
+    bold("PDF", 175, top, center: NSPoint(x: 455, y: 420))
+    let badge = NSRect(x: 530, y: 570, width: 300, height: 300)
+    shadowed(cg, 22, 0.35) { rgb(70, 18, 24).setFill(); NSBezierPath(ovalIn: badge).fill() }
+    arrow(from: NSPoint(x: 680, y: 615), to: NSPoint(x: 680, y: 830), width: 64, head: 118, color: white)
+}))
+
+do {
+    let all = gs + mixes.filter { $0.0 == "F2" }
+    let cell: CGFloat = 300, pad: CGFloat = 36, labelH: CGFloat = 60
+    let sizes: [CGFloat] = [128, 64, 32, 16]
+    let rowH = cell + labelH + pad
+    let W = Int(pad + cell + pad + sizes.reduce(0, +) + CGFloat(sizes.count) * pad + pad)
+    let H = Int(CGFloat(all.count) * rowH + pad)
+    let sheet = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: W, pixelsHigh: H, bitsPerSample: 8, samplesPerPixel: 4,
+                                 hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: sheet)
+    NSGraphicsContext.current!.imageInterpolation = .high
+    rgb(0xFC, 0xF7, 0xF7).setFill(); NSRect(x: 0, y: 0, width: W, height: H).fill()
+    for (k, (id, name, rep)) in all.enumerated() {
+        let img = NSImage(cgImage: rep.cgImage!, size: NSSize(width: 1024, height: 1024))
+        let y = CGFloat(H) - CGFloat(k + 1) * rowH
+        img.draw(in: NSRect(x: pad, y: y + labelH, width: cell, height: cell))
+        var x = pad + cell + pad
+        for s in sizes {
+            img.draw(in: NSRect(x: x, y: y + labelH + (cell - s) / 2, width: s, height: s))
+            x += s + pad
+        }
+        let a = NSAttributedString(string: "\(id) – \(name)", attributes: [.font: NSFont.systemFont(ofSize: 26, weight: .semibold), .foregroundColor: ink])
+        a.draw(at: NSPoint(x: pad, y: y + 14))
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    try! sheet.representation(using: .png, properties: [:])!.write(to: outDir.appendingPathComponent("g-overview.png"))
+    for (id, _, rep) in gs { try! rep.representation(using: .png, properties: [:])!.write(to: outDir.appendingPathComponent("icon-\(id.lowercased()).png")) }
+}
+
+// Entwürfe H: G2 mit Hydraulikpresse (Zylinder, Kolben, Pressplatten)
+func boldXY(_ s: String, _ size: CGFloat, _ c: NSColor, center p: NSPoint, sx: CGFloat, sy: CGFloat) {
+    let a = NSAttributedString(string: s, attributes: [.font: NSFont.systemFont(ofSize: size, weight: .black), .foregroundColor: c, .kern: -6])
+    let sz = a.size()
+    let cg = NSGraphicsContext.current!.cgContext
+    cg.saveGState(); cg.translateBy(x: p.x, y: p.y); cg.scaleBy(x: sx, y: sy)
+    a.draw(at: NSPoint(x: -sz.width / 2, y: -sz.height / 2))
+    cg.restoreGState()
+}
+func press(_ cg: CGContext, steel: Bool) {
+    let metal = steel ? [rgb(250, 246, 246), rgb(214, 204, 206), rgb(176, 164, 167)] : [rgb(96, 30, 36), rgb(70, 18, 24), rgb(52, 12, 18)]
+    func part(_ r: NSRect, _ rad: CGFloat) {
+        let p = NSBezierPath(roundedRect: r, xRadius: rad, yRadius: rad)
+        shadowed(cg, 14, 0.28) { metal[1].setFill(); p.fill() }
+        NSGradient(colors: metal)!.draw(in: p, angle: 90)
+    }
+    // oben: Hydraulikzylinder, Kolbenstange, Pressplatte
+    part(NSRect(x: 392, y: 118, width: 240, height: 92), 22)
+    part(NSRect(x: 472, y: 200, width: 80, height: 100), 10)
+    part(NSRect(x: 214, y: 292, width: 596, height: 74), 20)
+    // unten: Pressplatte und Sockel
+    part(NSRect(x: 214, y: 660, width: 596, height: 74), 20)
+    part(NSRect(x: 300, y: 726, width: 424, height: 96), 22)
+}
+var hs: [(String, String, NSBitmapImageRep)] = []
+hs.append(("H1", "Press, steel", render { cg in
+    press(cg, steel: true)
+    boldXY("PDF", 320, white, center: NSPoint(x: 512, y: 513), sx: 1.16, sy: 0.54)
+}))
+hs.append(("H2", "Press, dark", render { cg in
+    press(cg, steel: false)
+    boldXY("PDF", 320, white, center: NSPoint(x: 512, y: 513), sx: 1.16, sy: 0.54)
+}))
+do {
+    let all = hs + gs.filter { $0.0 == "G2" }
+    let cell: CGFloat = 300, pad: CGFloat = 36, labelH: CGFloat = 60
+    let sizes: [CGFloat] = [128, 64, 32, 16]
+    let rowH = cell + labelH + pad
+    let W = Int(pad + cell + pad + sizes.reduce(0, +) + CGFloat(sizes.count) * pad + pad)
+    let H = Int(CGFloat(all.count) * rowH + pad)
+    let sheet = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: W, pixelsHigh: H, bitsPerSample: 8, samplesPerPixel: 4,
+                                 hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: sheet)
+    NSGraphicsContext.current!.imageInterpolation = .high
+    rgb(0xFC, 0xF7, 0xF7).setFill(); NSRect(x: 0, y: 0, width: W, height: H).fill()
+    for (k, (id, name, rep)) in all.enumerated() {
+        let img = NSImage(cgImage: rep.cgImage!, size: NSSize(width: 1024, height: 1024))
+        let y = CGFloat(H) - CGFloat(k + 1) * rowH
+        img.draw(in: NSRect(x: pad, y: y + labelH, width: cell, height: cell))
+        var x = pad + cell + pad
+        for sz in sizes {
+            img.draw(in: NSRect(x: x, y: y + labelH + (cell - sz) / 2, width: sz, height: sz))
+            x += sz + pad
+        }
+        NSAttributedString(string: "\(id) – \(name)", attributes: [.font: NSFont.systemFont(ofSize: 26, weight: .semibold), .foregroundColor: ink]).draw(at: NSPoint(x: pad, y: y + 14))
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    try! sheet.representation(using: .png, properties: [:])!.write(to: outDir.appendingPathComponent("h-overview.png"))
+    for (id, _, rep) in hs { try! rep.representation(using: .png, properties: [:])!.write(to: outDir.appendingPathComponent("icon-\(id.lowercased()).png")) }
+}
+
+if assetsMode, let f2 = hs.first(where: { $0.0 == "H2" })?.2 {
     let assets = root.appendingPathComponent("assets")
     try! f2.representation(using: .png, properties: [:])!.write(to: assets.appendingPathComponent("icon.png"))
     // 256 px für Fenster, Website und Menüs
