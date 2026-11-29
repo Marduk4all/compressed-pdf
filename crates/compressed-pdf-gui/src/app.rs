@@ -57,6 +57,8 @@ pub struct App {
     cancel: CancelToken,
     dialog: Dialog,
     notice: Option<String>,
+    /// Flaggen der Sprachumschaltung (beim ersten Frame geladen).
+    flags: Option<[egui::TextureHandle; 2]>,
 }
 
 fn supported(p: &Path) -> bool {
@@ -107,6 +109,7 @@ impl App {
             cancel: CancelToken::new(),
             dialog: Dialog::new(),
             notice: None,
+            flags: None,
         }
     }
 
@@ -591,8 +594,21 @@ impl eframe::App for App {
                          becomes many times smaller.",
                     ));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    for (lang, label, tip) in [(Lang::De, "DE", "Deutsch"), (Lang::En, "EN", "English")] {
-                        if ui.selectable_label(self.lang == lang, label).on_hover_text(tip).clicked() {
+                    let flags = self.flags.get_or_insert_with(|| {
+                        let opts = egui::TextureOptions::LINEAR;
+                        [
+                            ui.ctx().load_texture("flag-de", crate::flags::image(Lang::De, 36), opts),
+                            ui.ctx().load_texture("flag-en", crate::flags::image(Lang::En, 36), opts),
+                        ]
+                    });
+                    for (lang, label, tip, tex) in
+                        [(Lang::De, "DE", "Deutsch", &flags[0]), (Lang::En, "EN", "English", &flags[1])]
+                    {
+                        let h = 12.0;
+                        let img = egui::Image::new(tex)
+                            .fit_to_exact_size(egui::vec2(h * crate::flags::aspect(lang), h))
+                            .corner_radius(2.0);
+                        if ui.add(egui::Button::selectable(self.lang == lang, (img, label))).on_hover_text(tip).clicked() {
                             self.lang = lang;
                         }
                     }
