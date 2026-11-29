@@ -59,6 +59,8 @@ pub struct App {
     notice: Option<String>,
     /// Flaggen der Sprachumschaltung (beim ersten Frame geladen).
     flags: Option<[egui::TextureHandle; 2]>,
+    /// Programm-Icon für die Kopfzeile (beim ersten Frame geladen).
+    logo: Option<egui::TextureHandle>,
 }
 
 fn supported(p: &Path) -> bool {
@@ -110,6 +112,7 @@ impl App {
             dialog: Dialog::new(),
             notice: None,
             flags: None,
+            logo: None,
         }
     }
 
@@ -581,6 +584,13 @@ impl eframe::App for App {
         let l = self.lang;
         egui::Panel::top("top").show(ui, |ui| {
             ui.horizontal(|ui| {
+                let logo = self.logo.get_or_insert_with(|| {
+                    let img = eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/icon-256.png"))
+                        .map(|d| egui::ColorImage::from_rgba_unmultiplied([d.width as usize, d.height as usize], &d.rgba))
+                        .unwrap_or_else(|_| egui::ColorImage::new([1, 1], vec![egui::Color32::TRANSPARENT]));
+                    ui.ctx().load_texture("app-icon", img, egui::TextureOptions::LINEAR)
+                });
+                ui.add(egui::Image::new(&*logo).fit_to_exact_size(egui::vec2(30.0, 30.0)));
                 ui.label(RichText::new(APP_NAME).heading().strong().color(theme::ACCENT));
                 ui.label(RichText::new(l.t("Intelligente MRC-Kompression", "Smart MRC compression")).strong().color(theme::ACCENT2))
                     .on_hover_text(l.t(

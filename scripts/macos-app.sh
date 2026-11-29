@@ -29,7 +29,7 @@ for f in LICENSE-MIT LICENSE-APACHE; do
   [ -f "$root/$f" ] && cp "$root/$f" "$app/Contents/Resources/"
 done
 
-# Icon: assets/icon.png (1024 px, aus scripts/make-icon.py) → AppIcon.icns
+# Icon: assets/icon.png (1024 px, aus `swift scripts/make-icon.swift --assets`) → AppIcon.icns
 iconset="$(mktemp -d)/AppIcon.iconset"
 mkdir -p "$iconset"
 for s in 16 32 128 256 512; do
