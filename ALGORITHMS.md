@@ -73,9 +73,17 @@ bytes, flat beyond 0.25), push-pull pyramid fill, area-average downscale by
 there are no image regions and ≥ 99.8 % of pixels are within 4 levels.
 
 ## Mask codecs (`mrc-codecs`)
-`auto` (default) encodes with CCITT G4 and Flate and keeps the smaller.
-G4 wins on real scans (−36 % vs Flate); Flate wins on perfectly repeated
-synthetic patterns.
+`auto` (default) encodes with JBIG2 generic, CCITT G4 and Flate and keeps
+the smallest (ties: earlier candidate).
+- `jbig2-generic`: T.88 generic region, template 0 with default AT pixels,
+  TPGDON, MQ coder, embedded PDF stream (page info + immediate generic
+  region). −22 % vs G4 on the test letter, ~+50 ms per page.
+  Cross-checked against hayro-jbig2 (strict). PDF polarity: /JBIG2Decode
+  outputs black as 0 → no /Decode.
+- `ccitt-g4`: −36 % vs Flate on real scans.
+- `flate`: wins only on perfectly repeated synthetic patterns.
+Next step for the mask: lossless JBIG2 symbol coding (text region with
+exact-match symbols only), expected another 30–50 %.
 
 ## JPEG
 `jpeg-encoder` with optimized Huffman tables (valid; −20…45 % at low
@@ -83,8 +91,7 @@ quality). Decoding uses `jpeg-decoder`: zune-jpeg mis-decodes very short
 optimized tables (test `crates/mrc-io/tests/jpeg_decode.rs`).
 
 ## Known weaknesses / next ideas
-- Mask is 70 % of the output → JBIG2 generic region (M5), later lossless
-  symbol coding.
+- Mask is ~60 % of the output → lossless JBIG2 symbol coding.
 - Text SSIM is limited by flat stencil colors on antialiased edges; a
   2-level stencil (core + edge color) could help.
 - No deskew / descreen yet.

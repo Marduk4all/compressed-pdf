@@ -34,23 +34,31 @@ pub fn decode_image(e: &EncodedImage) -> Result<RgbImage, String> {
     })
 }
 
-/// Decodes a mask into a bitmap where 1 = painted (ink).
+/// Decodes a mask exactly as a PDF viewer would and returns where it paints.
+///
+/// 1. The filter produces samples: Flate = raw bits; CCITT (BlackIs1 false)
+///    and JBIG2 output black as 0.
+/// 2. `/Decode [1 0]` (written when `one_is_ink`) inverts the samples.
+/// 3. Image masks paint where the decoded sample is 0.
+///
+/// Emulating the viewer (instead of trusting `one_is_ink`) lets the
+/// evaluation catch polarity bugs.
 pub fn decode_mask(m: &EncodedMask) -> Result<Bitmap, String> {
-    let bits = match &m.filter {
+    // `samples`: 1 bits as the PDF filter would output them.
+    let samples = match &m.filter {
         MaskFilter::Flate => {
             let raw = mrc_codecs::flate::unzlib(&m.data).map_err(err)?;
             let stride = (m.size.width as usize).div_ceil(8);
             Bitmap::from_fn(m.size, |x, y| raw.get(y as usize * stride + x as usize / 8).is_some_and(|b| b & (0x80 >> (x % 8)) != 0))
         }
-        // decode_g4 returns black → 1; black is ink with BlackIs1 false.
-        MaskFilter::CcittG4 { .. } => mrc_codecs::ccitt::decode_g4(&m.data, m.size).map_err(err)?,
-        MaskFilter::Jbig2 { .. } => return Err("JBIG2 reconstruction not implemented".into()),
+        MaskFilter::CcittG4 { black_is_1 } => {
+            let black = mrc_codecs::ccitt::decode_g4(&m.data, m.size).map_err(err)?;
+            if *black_is_1 { black } else { black.inverted() }
+        }
+        MaskFilter::Jbig2 { .. } => mrc_codecs::jbig2::decode_generic(&m.data, m.size).map_err(err)?.inverted(),
     };
-    // `one_is_ink` describes the PDF sample sense; G4 decoding above already yields ink.
-    Ok(match m.filter {
-        MaskFilter::Flate if !m.one_is_ink => bits.inverted(),
-        _ => bits,
-    })
+    // Decode [1 0] inverts; then paint where the sample is 0.
+    Ok(if m.one_is_ink { samples } else { samples.inverted() })
 }
 
 /// Bilinear sample of `img` at the centre of target pixel (x, y) of a `t`-sized raster.

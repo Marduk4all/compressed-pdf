@@ -17,6 +17,7 @@ jpeg-encoder.workspace = true
 
 [dev-dependencies]
 fax.workspace = true
+hayro-jbig2.workspace = true
 proptest.workspace = true
 
 [lints]

@@ -16,7 +16,7 @@ mrc-cli ──┐
 |-------|----------------|
 | `mrc-core` | `Image8`, `Bitmap`, page model (`PageInput`, `PageAnalysis`, `MrcPage`, `PageLayer`), stage traits (`stage.rs`), `Config`, `Registry`, `Pipeline::run_page`, deterministic ops (resample, dilate, push-pull). No I/O. |
 | `mrc-segment` | Prefilter, binarizer, component extraction, classifier, foreground builder, inpainter. |
-| `mrc-codecs` | Mask encoders (`ccitt-g4` default, `flate`) and image encoders (`jpeg`, `flate`); G4 decoder for tests/input. JBIG2 in M5. |
+| `mrc-codecs` | Mask encoders (`auto` = smallest of `jbig2-generic`, `ccitt-g4`, `flate`) and image encoders (`jpeg`, `flate`); G4 and JBIG2 decoders for tests/input. |
 | `mrc-io` | PNG/JPEG/TIFF readers and image-PDF reader (lopdf; DCT, Flate+predictors, CCITT G4) implementing `PageSource`. |
 | `mrc-pdf` | Streaming PDF writer (object streams, xref stream). |
 | `mrc-engine` | Registers all stages, built-in profiles (`profiles/*.toml`), `compress_file`, `compressed_path`, debug directory sink. |
