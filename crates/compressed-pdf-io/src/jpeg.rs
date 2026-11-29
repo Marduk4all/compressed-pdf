@@ -135,6 +135,7 @@ impl PageSource for JpegSource {
             dpi,
             source_bilevel: false,
             dpi_assumed,
+            text_layer: None,
         })
     }
 }

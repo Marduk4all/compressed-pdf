@@ -19,6 +19,7 @@ fn write_pdf(layer: PageLayer, path: &std::path::Path) {
         Vec::new(),
         WriterOptions {
             object_streams: true,
+            keep_font_programs: false,
         },
     )
     .unwrap();

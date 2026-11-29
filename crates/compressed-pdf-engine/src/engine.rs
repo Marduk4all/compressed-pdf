@@ -228,6 +228,8 @@ impl Engine {
                 file,
                 WriterOptions {
                     object_streams: cfg.pdf.object_streams,
+                    keep_font_programs: cfg.pdf.text_layer
+                        == compressed_pdf_core::config::TextLayerMode::KeepFonts,
                 },
             )?;
             for p in &pages {

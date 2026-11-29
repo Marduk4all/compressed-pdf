@@ -40,7 +40,7 @@ Das Ergebnis sieht aus wie der Scan, ist aber nur ein Bruchteil so groß. Deine 
 | Dokument | Original | Compressed PDF (`standard`) | Faktor |
 |---|---|---|---|
 | Fiktiver Beispielbrief ([docs/sample](docs/sample/sample-scan.jpg)), A4, 300 dpi, Farbe | 2,1 MB (JPEG) | 47 KB | 46× |
-| Echtes gescanntes PDF mit 9 Seiten (Briefe, Formulare), 300 dpi, Farbe | 3,0 MB | 279 KB | 11× |
+| Echtes gescanntes PDF mit 9 Seiten (Briefe, Formulare) und OCR-Textschicht, 300 dpi, Farbe | 3,0 MB | 373 KB, weiterhin durchsuchbar | 8× |
 
 Bei **gleicher Dateigröße** wie Compressed PDF schafft das Standardverfahren nur 150 dpi mit JPEG-Qualität 7. Die übliche Voreinstellung „150 dpi, JPEG 60“ braucht **134 KB** – fast das Dreifache – und der Text ist trotzdem weicher. Gemessen mit [`compressed-pdf-eval`](#für-entwickler): Text-SSIM 0,76 (Standard) gegenüber 0,89 (Compressed PDF).
 
@@ -56,6 +56,7 @@ Bei **gleicher Dateigröße** wie Compressed PDF schafft das Standardverfahren n
 - **Intelligente Segmentierung:** Text, Linien und Tabellen kommen in die scharfe Textebene; Fotos, Logos und durchscheinende Rückseiten bleiben im Hintergrund.
 - **Verlustfreier Text:** JBIG2 Generic Region (arithmetische Kodierung) oder CCITT G4 – keine Symbolersetzung, Ziffern können nie vertauscht werden.
 - **Farben bleiben:** Textfarben werden zu wenigen Flächenfarben zusammengefasst (z. B. schwarzer Text, blaue Unterschrift, roter Stempel).
+- **Textschicht bleibt:** Hat ein gescanntes PDF bereits eine Textschicht (OCR), wird sie unsichtbar übernommen – das Ergebnis bleibt durchsuchbar und Text lässt sich kopieren.
 - **Fünf Profile:** `archive`, `standard`, `smallest`, `ultra`, `extreme` – dazu jeder Parameter in den Einstellungen.
 - **Stapelverarbeitung:** viele Dateien oder ganze Ordner ablegen; aus jeder wird `<Name>-compressed.pdf` neben dem Original. Originale werden nie verändert oder überschrieben.
 - **Drag & Drop auf das Programm-Icon** (Finder/Dock) oder ins Fenster.
@@ -113,7 +114,7 @@ Details, Parameter und Messwerte: [ALGORITHMS.md](ALGORITHMS.md) · Aufbau: [ARC
 
 **Werden Zahlen verändert, wie bei manchen JBIG2-Scannern?** Nein. Die Textebene ist verlustfrei; es gibt keine Mustererkennung, die eine 6 durch eine 8 ersetzen könnte.
 
-**Ist das Ergebnis durchsuchbar?** Noch nicht: Es gibt keine Texterkennung (OCR). Eine vorhandene Textschicht eines Eingabe-PDFs wird in dieser Version nicht übernommen.
+**Ist das Ergebnis durchsuchbar?** Ja, wenn das Eingabe-PDF schon eine Textschicht hat (OCR aus Scanner oder Scan-Software): Sie wird unsichtbar übernommen, Text lässt sich in jedem PDF-Programm suchen und kopieren. Eine eigene Texterkennung hat Compressed PDF nicht; JPEG-, PNG- und TIFF-Eingaben bleiben daher reine Bilder.
 
 **Welche PDFs lassen sich komprimieren?** Gescannte PDFs, bei denen jede Seite ein Bild ist. Bereits MRC-komprimierte PDFs oder PDFs mit Vektortext werden gemeldet und übersprungen.
 

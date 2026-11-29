@@ -5,6 +5,7 @@
 
 mod jpeg;
 mod pdf_in;
+mod pdf_text;
 mod png_in;
 mod tiff_in;
 

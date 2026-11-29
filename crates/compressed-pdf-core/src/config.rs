@@ -144,6 +144,19 @@ pub enum BlankPages {
     Drop,
 }
 
+/// What happens to a text layer (OCR) of an input PDF.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TextLayerMode {
+    /// Keep it searchable; drop embedded font programs where that is safe
+    /// (invisible text with a character mapping). Smallest result.
+    Keep,
+    /// Keep it including all embedded font programs.
+    KeepFonts,
+    /// Remove it.
+    Drop,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct PdfConfig {
@@ -152,6 +165,8 @@ pub struct PdfConfig {
     /// Store this configuration in the PDF (Catalog /PieceInfo).
     pub embed_config: bool,
     pub blank_pages: BlankPages,
+    /// Text layer (OCR) of input PDFs.
+    pub text_layer: TextLayerMode,
 }
 
 impl Default for PdfConfig {
@@ -160,6 +175,7 @@ impl Default for PdfConfig {
             object_streams: true,
             embed_config: true,
             blank_pages: BlankPages::Keep,
+            text_layer: TextLayerMode::Keep,
         }
     }
 }

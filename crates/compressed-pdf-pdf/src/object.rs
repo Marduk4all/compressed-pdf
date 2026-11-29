@@ -46,15 +46,14 @@ pub fn name(s: &str) -> Obj {
     Obj::Name(s.to_string())
 }
 
-/// Formats a real with at most 4 decimals, trailing zeros trimmed.
+/// Formats a real as the shortest decimal that reads back as the same
+/// `f32` (no exponent; copied font matrices keep their precision).
 pub fn fmt_real(v: f32) -> String {
-    let s = format!("{v:.4}");
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    if s == "-0" || s.is_empty() {
-        "0".to_string()
-    } else {
-        s.to_string()
+    if !v.is_finite() {
+        return "0".to_string();
     }
+    let s = format!("{v}");
+    if s == "-0" { "0".to_string() } else { s }
 }
 
 impl Obj {
@@ -69,15 +68,31 @@ impl Obj {
             Obj::Real(r) => out.extend_from_slice(fmt_real(*r).as_bytes()),
             Obj::Name(n) => {
                 out.push(b'/');
-                out.extend_from_slice(n.as_bytes());
+                for ch in n.chars() {
+                    let c = ch as u32;
+                    let b = c as u8;
+                    if c > 0xFF {
+                        continue;
+                    }
+                    if (0x21..=0x7E).contains(&b) && !b"()<>[]{}/%#".contains(&b) {
+                        out.push(b);
+                    } else {
+                        let _ = write!(out, "#{b:02X}");
+                    }
+                }
             }
             Obj::Str(s) => {
                 out.push(b'(');
                 for &c in s {
-                    if matches!(c, b'(' | b')' | b'\\') {
-                        out.push(b'\\');
+                    match c {
+                        b'(' | b')' | b'\\' => {
+                            out.push(b'\\');
+                            out.push(c);
+                        }
+                        // A raw CR would be read back as LF.
+                        b'\r' => out.extend_from_slice(b"\\r"),
+                        _ => out.push(c),
                     }
-                    out.push(c);
                 }
                 out.push(b')');
             }
@@ -135,5 +150,7 @@ mod tests {
         assert_eq!(Obj::Str(b"a(b)".to_vec()).to_bytes(), b"(a\\(b\\))");
         assert_eq!(fmt_real(595.2756), "595.2756");
         assert_eq!(fmt_real(2.0), "2");
+        assert_eq!(fmt_real(0.000005), "0.000005");
+        assert_eq!(fmt_real(-0.0), "0");
     }
 }

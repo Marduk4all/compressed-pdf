@@ -23,6 +23,7 @@ thiserror.workspace = true
 log.workspace = true
 
 [dev-dependencies]
+miniz_oxide.workspace = true
 tiff.workspace = true
 insta.workspace = true
 lopdf.workspace = true

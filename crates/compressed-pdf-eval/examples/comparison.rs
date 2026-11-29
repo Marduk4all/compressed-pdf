@@ -22,6 +22,7 @@ fn pdf_bytes(page: &MrcPage) -> Vec<u8> {
         Vec::new(),
         WriterOptions {
             object_streams: true,
+            keep_font_programs: false,
         },
     )
     .unwrap();

@@ -59,6 +59,7 @@ impl PageSource for PngSource {
             dpi,
             source_bilevel: bilevel,
             dpi_assumed,
+            text_layer: None,
         })
     }
 }

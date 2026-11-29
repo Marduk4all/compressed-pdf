@@ -275,6 +275,24 @@ impl PageSource for PdfSource {
     }
 
     fn page(&mut self, index: usize) -> Result<PageInput, InputError> {
+        let mut p = self.page_image(index)?;
+        let pid = self.pages[index];
+        let doc = &self.doc;
+        if let Ok(page) = doc.get_dictionary(pid) {
+            let resources = inherited(doc, page, b"Resources").and_then(|o| o.as_dict().ok());
+            let origin = inherited(doc, page, b"MediaBox")
+                .and_then(|o| o.as_array().ok())
+                .and_then(|a| Some((num(deref(doc, a.first()?))?, num(deref(doc, a.get(1)?))?)))
+                .unwrap_or((0.0, 0.0));
+            p.text_layer = crate::pdf_text::extract(doc, pid, resources, origin);
+        }
+        Ok(p)
+    }
+}
+
+impl PdfSource {
+    /// The page's main image (see module docs).
+    fn page_image(&mut self, index: usize) -> Result<PageInput, InputError> {
         let doc = &self.doc;
         let pid = *self.pages.get(index).ok_or(InputError::PageIndex(index))?;
         let page = doc.get_dictionary(pid).map_err(corrupt)?;
@@ -404,6 +422,7 @@ impl PageSource for PdfSource {
                 dpi,
                 source_bilevel: true,
                 dpi_assumed,
+                text_layer: None,
             });
         }
         let cs = color_space(
@@ -432,6 +451,7 @@ impl PageSource for PdfSource {
             dpi,
             source_bilevel: false,
             dpi_assumed,
+            text_layer: None,
         })
     }
 }

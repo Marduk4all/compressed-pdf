@@ -40,7 +40,7 @@ The result looks like the scan, but is a fraction of the size. Your documents ne
 | Document | Original | Compressed PDF (`standard`) | Factor |
 |---|---|---|---|
 | Fictitious sample letter ([docs/sample](docs/sample/sample-scan.jpg)), A4, 300 dpi, color | 2.1 MB (JPEG) | 47 KB | 46× |
-| Real 9-page scanned PDF (letters, forms), 300 dpi, color | 3.0 MB | 279 KB | 11× |
+| Real 9-page scanned PDF (letters, forms) with OCR text layer, 300 dpi, color | 3.0 MB | 373 KB, still searchable | 8× |
 
 At the **same file size** as Compressed PDF, the standard method only manages 150 dpi with JPEG quality 7. The usual "150 dpi, JPEG 60" preset needs **134 KB** – almost three times as much – and the text is still softer. Measured with [`compressed-pdf-eval`](#for-developers): text SSIM 0.76 (standard) vs. 0.89 (Compressed PDF).
 
@@ -56,6 +56,7 @@ At the **same file size** as Compressed PDF, the standard method only manages 15
 - **Smart segmentation:** text, lines and tables go to the sharp text layer; photos, logos and faint show-through stay in the background.
 - **Lossless text:** JBIG2 generic region (arithmetic coding) or CCITT G4 – no symbol substitution, so digits can never be swapped.
 - **Colors kept:** text colors are clustered into a few flat colors (e.g. black text, blue signature, red stamp).
+- **Text layer kept:** if a scanned PDF already has a text layer (OCR), it is carried over invisibly – the result stays searchable and copyable.
 - **Five profiles:** `archive`, `standard`, `smallest`, `ultra`, `extreme` – plus every parameter in the settings.
 - **Batch:** drop many files or whole folders; each becomes `<name>-compressed.pdf` next to the original. Originals are never touched or overwritten.
 - **Drag & drop onto the app icon** (Finder/Dock) or the window.
@@ -113,7 +114,7 @@ Details, parameters and measurements: [ALGORITHMS.md](ALGORITHMS.md) · architec
 
 **Will numbers be changed, like with some JBIG2 scanners?** No. The text layer is lossless; there is no pattern matching that could replace a 6 with an 8.
 
-**Is the result searchable?** Not yet: there is no OCR. If your input PDF already had a text layer, it is not carried over in this version.
+**Is the result searchable?** Yes, if the input PDF already has a text layer (OCR from your scanner or scan software): it is carried over invisibly, so you can search and copy text in any PDF viewer. Compressed PDF has no OCR of its own, so JPEG, PNG and TIFF inputs stay image-only.
 
 **Which PDFs can be compressed?** Scanned PDFs where each page is an image. PDFs that are already MRC-compressed or contain vector text are reported and skipped.
 

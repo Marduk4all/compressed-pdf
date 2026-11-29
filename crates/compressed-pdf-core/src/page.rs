@@ -17,6 +17,50 @@ pub struct PageInput {
     pub source_bilevel: bool,
     /// True if the source had no resolution information (default DPI used).
     pub dpi_assumed: bool,
+    /// Invisible text layer (e.g. OCR) of an input PDF page, carried over to
+    /// the output so the result stays searchable.
+    pub text_layer: Option<TextLayer>,
+}
+
+/// A PDF object independent of any PDF library, used to carry objects
+/// (fonts, encodings, …) from an input PDF into the output.
+/// Names are raw bytes (without the leading slash).
+#[derive(Clone, Debug, PartialEq)]
+pub enum PdfValue {
+    Null,
+    Bool(bool),
+    Int(i64),
+    Real(f32),
+    Name(Vec<u8>),
+    Str(Vec<u8>),
+    Array(Vec<PdfValue>),
+    Dict(Vec<(Vec<u8>, PdfValue)>),
+    /// Reference to an object of `TextLayer::objects` (source object number).
+    Ref(u32),
+    /// Stream with its dictionary and still-encoded data.
+    Stream {
+        dict: Vec<(Vec<u8>, PdfValue)>,
+        data: Vec<u8>,
+    },
+}
+
+/// Text layer of a source page: content operators plus the resources and
+/// indirect objects they need. Coordinates are relative to a page whose
+/// MediaBox starts at (0, 0).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TextLayer {
+    /// Content stream fragment (text and graphics-state operators only,
+    /// balanced `q`/`Q`, text forced invisible with `3 Tr`).
+    pub content: Vec<u8>,
+    /// Resource categories (`Font`, `ExtGState`, `ColorSpace`, `Properties`)
+    /// mapped to their (direct) dictionaries.
+    pub resources: Vec<(Vec<u8>, PdfValue)>,
+    /// Indirect objects referenced from `resources`, by source object number.
+    pub objects: std::collections::BTreeMap<u32, PdfValue>,
+    /// Font descriptors whose embedded font programs (`FontFile*`) may be
+    /// dropped: the font has a ToUnicode map or an encoding, and the text
+    /// is invisible, so copy and search keep working without glyph shapes.
+    pub strippable_descriptors: std::collections::BTreeSet<u32>,
 }
 
 /// Lazily yields pages; keeps memory bounded for large multi-page inputs.
@@ -144,6 +188,8 @@ pub enum PageLayer {
         mask: EncodedMask,
         color: LayerColor,
     },
+    /// Invisible text (OCR) carried over from the input; drawn last.
+    Text(TextLayer),
 }
 
 /// Per-page statistics for reports.
@@ -157,6 +203,8 @@ pub struct PageStats {
     pub foreground_bytes: usize,
     pub background_bytes: usize,
     pub ink_pixels: u64,
+    /// Whether an input text layer was carried over.
+    pub text_layer: bool,
 }
 
 /// Output page: size and ordered layers, independent of PDF syntax.

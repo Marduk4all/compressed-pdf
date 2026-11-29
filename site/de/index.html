@@ -118,7 +118,7 @@
       <li><a href="../sample/compressed-pdf.pdf">Ergebnis Compressed PDF (47 KB)</a></li>
       <li><a href="../sample/standard.pdf">Standardverfahren, gleiche Größe (46 KB)</a></li>
     </ul>
-    <p class="note">Das Beispiel ist ein fiktiver Brief, der für diesen Vergleich erzeugt wurde. Bei einem echten gescannten PDF mit 9 Seiten (300 dpi, Farbe) wurden aus 3,0 MB 279 KB.</p>
+    <p class="note">Das Beispiel ist ein fiktiver Brief, der für diesen Vergleich erzeugt wurde. Bei einem echten gescannten PDF mit 9 Seiten (300 dpi, Farbe) und OCR-Textschicht wurden aus 3,0 MB 373 KB – und das Ergebnis ist weiterhin durchsuchbar.</p>
   </section>
 
   <section id="warum" class="personal" aria-labelledby="h-why">
@@ -154,6 +154,7 @@
       <div class="card"><h3>Verlustfreier Text</h3><p>JBIG2 Generic Region oder CCITT G4 – je nachdem, was kleiner ist. Keine Symbolersetzung, Zeichen können sich nie ändern.</p></div>
       <div class="card"><h3>Fünf Profile</h3><p>Von <code>archive</code> bis <code>extreme</code>, dazu jeder Parameter in den Einstellungen – gespeichert und auch auf der Kommandozeile nutzbar.</p></div>
       <div class="card"><h3>Drag &amp; Drop</h3><p>Dateien oder Ordner ins Fenster oder auf das Programm-Icon ziehen. Aus jeder wird <code>&lt;Name&gt;-compressed.pdf</code> neben dem Original.</p></div>
+      <div class="card"><h3>Bleibt durchsuchbar</h3><p>Eine vorhandene Textschicht (OCR) eines gescannten PDFs wird unsichtbar übernommen: Suchen und Kopieren funktionieren weiter.</p></div>
       <div class="card"><h3>Deterministisch</h3><p>Gleiche Eingabe und Einstellungen, gleiches PDF – Byte für Byte, unabhängig von der Zahl der Threads.</p></div>
       <div class="card"><h3>Reines Rust, offline</h3><p>Ein Programm pro Plattform. Kein Ghostscript, keine externen Werkzeuge, kein Upload, keine Telemetrie.</p></div>
     </div>
@@ -230,7 +231,7 @@ compressed-pdf dump-config standard > meins.toml # alle Parameter</code></pre>
     <details><summary>Wird einfach nur die Auflösung verringert?</summary><p>Nein. Eine geringere Auflösung macht Text unscharf. Compressed PDF hält den Text in voller Auflösung in einer verlustfreien Ebene und reduziert nur, was das Auge nicht scharf braucht: Papier und Fotos.</p></details>
     <details><summary>Können sich Zahlen ändern, wie bei manchen JBIG2-Scannern?</summary><p>Nein. Die Textebene ist verlustfrei; es gibt keine Mustererkennung, die eine 6 durch eine 8 ersetzen könnte.</p></details>
     <details><summary>Welche Dateien kann ich komprimieren?</summary><p>JPEG, PNG, TIFF (auch mehrseitig) und gescannte PDFs, bei denen jede Seite ein Bild ist. Bereits MRC-komprimierte, passwortgeschützte PDFs oder PDFs mit Vektortext werden gemeldet und übersprungen.</p></details>
-    <details><summary>Ist das Ergebnis durchsuchbar?</summary><p>Noch nicht – es gibt keine Texterkennung (OCR). Eine Textschicht eines Eingabe-PDFs wird in dieser Version nicht übernommen.</p></details>
+    <details><summary>Ist das Ergebnis durchsuchbar?</summary><p>Ja, wenn das Eingabe-PDF schon eine Textschicht hat (OCR aus Scanner oder Scan-Software): Sie wird unsichtbar übernommen, Text lässt sich in jedem PDF-Programm suchen und kopieren. Eine eigene Texterkennung hat Compressed PDF nicht; JPEG-, PNG- und TIFF-Eingaben bleiben daher reine Bilder.</p></details>
     <details><summary>Verlassen meine Dokumente meinen Rechner?</summary><p>Nein. Alles läuft offline. Kein Konto, kein Upload, keine Telemetrie.</p></details>
     <details><summary>Ist Compressed PDF kostenlos?</summary><p>Ja. Es ist Open Source unter MIT oder Apache-2.0, für private und kommerzielle Nutzung.</p></details>
   </section>

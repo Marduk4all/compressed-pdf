@@ -58,14 +58,14 @@ Exit code: 0 = all files fine, 1 = at least one file or page failed, 2 = usage e
 | JPEG | resolution from JFIF or EXIF; otherwise 300 dpi is assumed |
 | PNG | resolution from the pHYs chunk |
 | TIFF | multi-page; 1-bit, gray, RGB |
-| PDF | scanned PDFs where each page is one image (JPEG, Flate or CCITT G4). JBIG2/JPEG 2000 images, password-protected PDFs and pages with vector text or several stacked images (already MRC-compressed) are reported and skipped. |
+| PDF | scanned PDFs where each page is one image (JPEG, Flate or CCITT G4); an existing text layer (OCR) is kept. JBIG2/JPEG 2000 images, password-protected PDFs and pages with vector text or several stacked images (already MRC-compressed) are reported and skipped. |
 
 ## Tips
 
 - **Text looks too thin or broken:** try binarizer `sauvola` (settings → binarizer) for shadows or uneven lighting.
 - **A photo is treated as text:** report it with the debug images (`--debug-dir`), if you're allowed to share the document.
 - **Blank pages** keep their background (paper tone, folds). To remove them set `blank_pages = "drop"` under `pdf`.
-- **No OCR:** the output is not searchable yet. A text layer of an input PDF is not carried over.
+- **Searchable text:** a text layer (OCR) of an input PDF is carried over invisibly. Option `text_layer` under `pdf`: `"keep"` (default; drops embedded font programs where that is safe, smallest), `"keep-fonts"` (keeps them), `"drop"` (removes the text layer). There is no OCR of its own: image inputs stay image-only.
 
 ## Privacy
 

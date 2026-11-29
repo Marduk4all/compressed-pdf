@@ -124,6 +124,8 @@ pub fn reconstruct(page: &MrcPage, size: Size) -> Result<Reconstruction, String>
     let mut ink = Bitmap::new(size);
     for layer in &page.layers {
         match layer {
+            // Invisible text does not change the rendered page.
+            PageLayer::Text(_) => {}
             PageLayer::Fill { color, .. } => {
                 for y in 0..size.height {
                     for x in 0..size.width {

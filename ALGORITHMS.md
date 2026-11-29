@@ -90,6 +90,20 @@ exact-match symbols only), expected another 30–50 %.
 quality). Decoding uses `jpeg-decoder`: zune-jpeg mis-decodes very short
 optimized tables (test `crates/compressed-pdf-io/tests/jpeg_decode.rs`).
 
+## Text layer of input PDFs (`compressed-pdf-io/src/pdf_text.rs`)
+The page content is tokenized and reduced to `q`/`Q`/`cm` and text operators
+(`BT…ET`, `Td TD Tm T* Tj TJ ' "`, text state, `Tf`). Images, paths,
+colors, `gs` and marked content are dropped; every `Tr` becomes `3 Tr`
+(invisible) and the layer starts with `3 Tr`; unbalanced `q`/`Q` are
+repaired; a MediaBox origin is moved to (0, 0). Used fonts and all objects
+they reference are copied (object numbers remapped once per document).
+`pdf.text_layer = "keep"` drops `FontFile*` programs of fonts that have
+ToUnicode or an Encoding (invisible text needs no glyph shapes).
+Measured on the 9-page test PDF: text identical to the original (PDFKit
+`page.string`), output 279 KB → 373 KB with the text layer
+(`keep-fonts`: 547 KB). The remaining cost is mostly the per-glyph
+positioning of the OCR software; rewriting it more compactly is an idea.
+
 ## Known weaknesses / next ideas
 - Mask is ~60 % of the output → lossless JBIG2 symbol coding.
 - Text SSIM is limited by flat stencil colors on antialiased edges; a

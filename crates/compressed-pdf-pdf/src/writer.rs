@@ -7,6 +7,10 @@ use compressed_pdf_core::stage::{ColorModel, EncodedImage, EncodedMask, ImageFil
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
+use std::collections::BTreeMap;
+
+use compressed_pdf_core::page::{PdfValue, TextLayer};
+
 use crate::object::{Dict, Obj, fmt_real, name};
 
 #[derive(Debug, Error)]
@@ -22,6 +26,18 @@ pub enum PdfError {
 pub struct WriterOptions {
     /// Object streams + xref stream (PDF 1.5). Otherwise classic xref (1.4).
     pub object_streams: bool,
+    /// Copy embedded font programs of carried-over text layers even where
+    /// they could be dropped (`TextLayer::strippable_descriptors`).
+    pub keep_font_programs: bool,
+}
+
+impl Default for WriterOptions {
+    fn default() -> Self {
+        WriterOptions {
+            object_streams: true,
+            keep_font_programs: false,
+        }
+    }
 }
 
 /// Document-level metadata written by [`PdfWriter::finish`].
@@ -54,6 +70,10 @@ pub struct PdfWriter<W: Write> {
     /// Serialized non-stream objects waiting for an object stream.
     pending: Vec<(u32, Vec<u8>)>,
     page_ids: Vec<u32>,
+    /// Source object number → output object number for copied text-layer
+    /// objects. One writer serves one input document, so fonts shared by
+    /// several pages are written once.
+    copied: BTreeMap<u32, u32>,
 }
 
 impl<W: Write> PdfWriter<W> {
@@ -67,6 +87,7 @@ impl<W: Write> PdfWriter<W> {
             entries: vec![Entry::Free, Entry::Free, Entry::Free],
             pending: Vec::new(),
             page_ids: Vec::new(),
+            copied: BTreeMap::new(),
         };
         let version: &[u8] = if w.opts.object_streams {
             b"1.5"
@@ -241,6 +262,7 @@ impl<W: Write> PdfWriter<W> {
                 .as_bytes(),
             );
         };
+        let mut extra_resources: Vec<(String, Obj)> = Vec::new();
         for layer in &page.layers {
             match layer {
                 PageLayer::Fill { rect, color } => {
@@ -269,6 +291,13 @@ impl<W: Write> PdfWriter<W> {
                     let id = self.mask_xobject(mask)?;
                     draw(&mut content, &mut xobjects, id, rect, Some(*color));
                 }
+                PageLayer::Text(t) => {
+                    for (category, dict) in &t.resources {
+                        let v = self.copy_value(dict, t)?;
+                        extra_resources.push((latin1(category), v));
+                    }
+                    content.extend_from_slice(&t.content);
+                }
             }
         }
         let cid = self.alloc();
@@ -278,6 +307,9 @@ impl<W: Write> PdfWriter<W> {
         let mut res = Dict::new();
         if !xobjects.0.is_empty() {
             res.set("XObject", Obj::Dict(xobjects));
+        }
+        for (k, v) in extra_resources {
+            res.set(&k, v);
         }
         let pd = Dict::new()
             .with("Type", name("Page"))
@@ -296,6 +328,74 @@ impl<W: Write> PdfWriter<W> {
         self.put(pid, &Obj::Dict(pd))?;
         self.page_ids.push(pid);
         Ok(())
+    }
+
+    /// Converts a carried-over value, copying referenced objects on first use.
+    fn copy_value(&mut self, v: &PdfValue, t: &TextLayer) -> Result<Obj, PdfError> {
+        Ok(match v {
+            PdfValue::Null => Obj::Null,
+            PdfValue::Bool(b) => Obj::Bool(*b),
+            PdfValue::Int(i) => Obj::Int(*i),
+            PdfValue::Real(r) => Obj::Real(*r),
+            PdfValue::Name(n) => Obj::Name(latin1(n)),
+            PdfValue::Str(s) => Obj::Str(s.clone()),
+            PdfValue::Array(a) => Obj::Array(
+                a.iter()
+                    .map(|x| self.copy_value(x, t))
+                    .collect::<Result<_, _>>()?,
+            ),
+            PdfValue::Dict(d) => Obj::Dict(self.copy_dict(d, t, false)?),
+            PdfValue::Ref(id) => Obj::Ref(self.copy_object(*id, t)?),
+            // Streams only occur as indirect objects.
+            PdfValue::Stream { .. } => Obj::Null,
+        })
+    }
+
+    fn copy_dict(
+        &mut self,
+        d: &[(Vec<u8>, PdfValue)],
+        t: &TextLayer,
+        strip_programs: bool,
+    ) -> Result<Dict, PdfError> {
+        let mut out = Dict::new();
+        for (k, v) in d {
+            if strip_programs && matches!(k.as_slice(), b"FontFile" | b"FontFile2" | b"FontFile3") {
+                continue;
+            }
+            let v = self.copy_value(v, t)?;
+            out.set(&latin1(k), v);
+        }
+        Ok(out)
+    }
+
+    fn copy_object(&mut self, src: u32, t: &TextLayer) -> Result<u32, PdfError> {
+        if let Some(&id) = self.copied.get(&src) {
+            return Ok(id);
+        }
+        let id = self.alloc();
+        self.copied.insert(src, id); // before recursing: cycles terminate
+        let strip = !self.opts.keep_font_programs && t.strippable_descriptors.contains(&src);
+        match t.objects.get(&src) {
+            Some(PdfValue::Stream { dict, data }) => {
+                let d: Vec<(Vec<u8>, PdfValue)> = dict
+                    .iter()
+                    .filter(|(k, _)| k.as_slice() != b"Length")
+                    .cloned()
+                    .collect();
+                let d = self.copy_dict(&d, t, false)?;
+                self.put_stream(id, d, data)?;
+            }
+            Some(PdfValue::Dict(d)) => {
+                let d = self.copy_dict(d, t, strip)?;
+                self.put(id, &Obj::Dict(d))?;
+            }
+            Some(other) => {
+                let o = self.copy_value(other, t)?;
+                self.put(id, &o)?;
+            }
+            None => self.put(id, &Obj::Null)?,
+        }
+        Ok(id)
     }
 
     /// Writes catalog, page tree, info and cross-reference data. Returns the sink.
@@ -432,4 +532,10 @@ fn rgb_op(c: LayerColor) -> String {
 
 fn mrc_flate(data: &[u8]) -> Vec<u8> {
     miniz_oxide::deflate::compress_to_vec_zlib(data, 9)
+}
+
+/// Bytes to a `String` with one char per byte (names keep arbitrary bytes;
+/// the serializer escapes everything outside printable ASCII).
+fn latin1(b: &[u8]) -> String {
+    b.iter().map(|&c| c as char).collect()
 }

@@ -52,6 +52,7 @@ impl Pipeline {
         cancel: &CancelToken,
     ) -> Result<MrcPage, PageError> {
         let cfg = &self.config;
+        let text_layer = input.text_layer;
         let (img, dpi) = self.normalize(input.image, input.dpi);
         let size = img.size();
         let size_pt = (
@@ -224,6 +225,13 @@ impl Pipeline {
                     }
                 }
             }
+        }
+        if cfg.pdf.text_layer != crate::config::TextLayerMode::Drop
+            && let Some(t) = text_layer
+            && !t.content.is_empty()
+        {
+            stats.text_layer = true;
+            layers.push(PageLayer::Text(t));
         }
         if ctx.debug.enabled()
             && let Ok(v) = serde_json::to_value(&stats)

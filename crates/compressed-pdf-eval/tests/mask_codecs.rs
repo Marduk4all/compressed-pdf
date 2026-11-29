@@ -23,6 +23,7 @@ fn page() -> PageInput {
         dpi: Dpi::uniform(150.0),
         source_bilevel: false,
         dpi_assumed: false,
+        text_layer: None,
     }
 }
 

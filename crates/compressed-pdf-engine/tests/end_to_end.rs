@@ -181,3 +181,90 @@ fn bad_input_is_an_error_not_a_panic() {
     );
     assert!(!dir.join("o.pdf").exists());
 }
+
+/// Scanned PDF with an invisible OCR text layer: the text must survive
+/// compression (searchable, copyable), drawn invisibly over the MRC layers.
+#[test]
+fn text_layer_of_input_pdf_is_kept() {
+    use compressed_pdf_core::page::{
+        LayerRect, MrcPage, PageLayer, PageStats, PdfValue, TextLayer,
+    };
+    use compressed_pdf_core::stage::{ColorModel, EncodedImage, ImageFilter};
+    use compressed_pdf_pdf::{DocumentMeta, PdfWriter, WriterOptions};
+
+    let dir = tmp("textlayer");
+    let input = dir.join("ocr-scan.pdf");
+    let rgb = test_page();
+    let size_pt = (W as f32 * 72.0 / 75.0, H as f32 * 72.0 / 75.0);
+    let rect = LayerRect {
+        x: 0.0,
+        y: 0.0,
+        width: size_pt.0,
+        height: size_pt.1,
+    };
+    let image = EncodedImage {
+        data: miniz_oxide::deflate::compress_to_vec_zlib(&rgb, 6),
+        filter: ImageFilter::Flate { predictor: 1 },
+        color: ColorModel::Rgb,
+        bits_per_component: 8,
+        size: compressed_pdf_core::Size::new(W, H),
+    };
+    // OCR-style layer: invisible, standard font, written with a page-origin offset.
+    let font = PdfValue::Dict(vec![
+        (b"Type".to_vec(), PdfValue::Name(b"Font".to_vec())),
+        (b"Subtype".to_vec(), PdfValue::Name(b"Type1".to_vec())),
+        (b"BaseFont".to_vec(), PdfValue::Name(b"Helvetica".to_vec())),
+        (
+            b"Encoding".to_vec(),
+            PdfValue::Name(b"WinAnsiEncoding".to_vec()),
+        ),
+    ]);
+    let mut objects = std::collections::BTreeMap::new();
+    objects.insert(7, font);
+    let text = TextLayer {
+        content: b"q 3 Tr BT /F1 12 Tf 72 700 Td (Invoice 2026-118 total 16,895.00) Tj ET Q 0 0 1 rg 0 0 10 10 re f".to_vec(),
+        resources: vec![(b"Font".to_vec(), PdfValue::Dict(vec![(b"F1".to_vec(), PdfValue::Ref(7))]))],
+        objects,
+        strippable_descriptors: Default::default(),
+    };
+    let page = MrcPage {
+        size_pt,
+        layers: vec![PageLayer::Image { rect, image }, PageLayer::Text(text)],
+        stats: PageStats::default(),
+    };
+    let mut w = PdfWriter::new(Vec::new(), WriterOptions::default()).unwrap();
+    w.add_page(&page).unwrap();
+    std::fs::write(&input, w.finish(&DocumentMeta::default()).unwrap()).unwrap();
+
+    for (mode, expect) in [("keep", true), ("drop", false)] {
+        let mut cfg = mrc_profile();
+        cfg.pdf.text_layer = if mode == "keep" {
+            compressed_pdf_core::config::TextLayerMode::Keep
+        } else {
+            compressed_pdf_core::config::TextLayerMode::Drop
+        };
+        let (_, bytes) = compress(cfg, &input);
+        let doc = lopdf::Document::load_mem(&bytes).unwrap();
+        let text = doc.extract_text(&[1]).unwrap_or_default();
+        assert_eq!(
+            text.contains("Invoice 2026-118 total 16,895.00"),
+            expect,
+            "mode {mode}: {text:?}"
+        );
+        let content = doc.get_page_content(*doc.get_pages().get(&1).unwrap());
+        let raw = String::from_utf8_lossy(&content);
+        assert!(
+            !raw.contains(" re f"),
+            "paths of the source must not be copied"
+        );
+        let _ = std::fs::remove_file(dir.join("ocr-scan-compressed.pdf"));
+    }
+}
+
+fn mrc_profile() -> Config {
+    mrc_engine_profile("standard")
+}
+
+fn mrc_engine_profile(p: &str) -> Config {
+    compressed_pdf_engine::profile(p).unwrap()
+}

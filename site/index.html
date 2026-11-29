@@ -56,6 +56,7 @@
       "Text colors kept as flat colors",
       "Inpainted background as JPEG",
       "JPEG, PNG, TIFF and scanned PDF input",
+      "Existing OCR text layer kept (searchable)",
       "Five profiles and every parameter adjustable",
       "Batch processing, drag and drop onto the app icon",
       "Desktop app and command line"
@@ -146,7 +147,7 @@
       <li><a href="sample/compressed-pdf.pdf">Compressed PDF result (47 KB)</a></li>
       <li><a href="sample/standard.pdf">Standard method, same size (46 KB)</a></li>
     </ul>
-    <p class="note">The sample is a fictitious letter generated for this comparison. On a real 9-page scanned PDF (300 dpi, color) Compressed PDF went from 3.0 MB to 279 KB.</p>
+    <p class="note">The sample is a fictitious letter generated for this comparison. On a real 9-page scanned PDF (300 dpi, color) with an OCR text layer, Compressed PDF went from 3.0 MB to 373 KB – and the result is still searchable.</p>
   </section>
 
   <section id="why" class="personal" aria-labelledby="h-why">
@@ -182,6 +183,7 @@
       <div class="card"><h3>Lossless text</h3><p>JBIG2 generic region or CCITT G4, whichever is smaller. No symbol substitution, so characters can never change.</p></div>
       <div class="card"><h3>Five profiles</h3><p>From <code>archive</code> to <code>extreme</code>, plus every parameter in the settings – saved and reused on the command line.</p></div>
       <div class="card"><h3>Drag &amp; drop</h3><p>Drop files or folders onto the window or the app icon. Each becomes <code>&lt;name&gt;-compressed.pdf</code> next to the original.</p></div>
+      <div class="card"><h3>Stays searchable</h3><p>An existing text layer (OCR) of a scanned PDF is carried over invisibly: search and copy keep working.</p></div>
       <div class="card"><h3>Deterministic</h3><p>Same input and settings, same PDF – byte for byte, independent of the number of threads.</p></div>
       <div class="card"><h3>Pure Rust, offline</h3><p>One program per platform. No Ghostscript, no external tools, no upload, no telemetry.</p></div>
     </div>
@@ -258,7 +260,7 @@ compressed-pdf dump-config standard > my.toml # all parameters</code></pre>
     <details><summary>Is this just lowering the resolution?</summary><p>No. Lowering the resolution blurs text. Compressed PDF keeps text at full resolution in a lossless layer and only reduces what the eye doesn't need sharp: paper and photos.</p></details>
     <details><summary>Can numbers change, like with some JBIG2 scanners?</summary><p>No. The text layer is lossless; there is no pattern matching that could replace a 6 with an 8.</p></details>
     <details><summary>Which files can I compress?</summary><p>JPEG, PNG, TIFF (also multi-page) and scanned PDFs where each page is an image. PDFs that are already MRC-compressed, password-protected or contain vector text are reported and skipped.</p></details>
-    <details><summary>Is the result searchable?</summary><p>Not yet – there is no OCR. A text layer of an input PDF is not carried over in this version.</p></details>
+    <details><summary>Is the result searchable?</summary><p>Yes, if the input PDF already has a text layer (OCR from your scanner or scan software): it is carried over invisibly, so you can search and copy text in any PDF viewer. Compressed PDF has no OCR of its own, so JPEG, PNG and TIFF inputs stay image-only.</p></details>
     <details><summary>Do my documents leave my computer?</summary><p>No. Everything runs offline. There is no account, no upload and no telemetry.</p></details>
     <details><summary>Is Compressed PDF free?</summary><p>Yes. It is open source under MIT or Apache-2.0, for personal and commercial use.</p></details>
   </section>

@@ -58,14 +58,14 @@ Rückgabewert: 0 = alles in Ordnung, 1 = mindestens eine Datei oder Seite fehlge
 | JPEG | Auflösung aus JFIF oder EXIF, sonst wird 300 dpi angenommen |
 | PNG | Auflösung aus dem pHYs-Block |
 | TIFF | mehrseitig; 1 Bit, Graustufen, RGB |
-| PDF | gescannte PDFs, bei denen jede Seite ein Bild ist (JPEG, Flate oder CCITT G4). JBIG2-/JPEG-2000-Bilder, passwortgeschützte PDFs und Seiten mit Vektortext oder mehreren gestapelten Bildern (bereits MRC-komprimiert) werden gemeldet und übersprungen. |
+| PDF | gescannte PDFs, bei denen jede Seite ein Bild ist (JPEG, Flate oder CCITT G4); eine vorhandene Textschicht (OCR) bleibt erhalten. JBIG2-/JPEG-2000-Bilder, passwortgeschützte PDFs und Seiten mit Vektortext oder mehreren gestapelten Bildern (bereits MRC-komprimiert) werden gemeldet und übersprungen. |
 
 ## Tipps
 
 - **Text wirkt zu dünn oder bricht ab:** Binarisierung `sauvola` probieren (Einstellungen → binarizer), z. B. bei Schatten oder ungleichmäßiger Ausleuchtung.
 - **Ein Foto wird als Text behandelt:** gern mit den Debug-Bildern (`--debug-dir`) melden, sofern du das Dokument teilen darfst.
 - **Leere Seiten** behalten ihren Hintergrund (Papierton, Falze). Zum Entfernen unter `pdf` `blank_pages = "drop"` setzen.
-- **Keine Texterkennung:** Das Ergebnis ist noch nicht durchsuchbar. Eine Textschicht eines Eingabe-PDFs wird nicht übernommen.
+- **Durchsuchbarer Text:** Eine Textschicht (OCR) eines Eingabe-PDFs wird unsichtbar übernommen. Option `text_layer` unter `pdf`: `"keep"` (Vorgabe; lässt eingebettete Schriftprogramme weg, wo das gefahrlos geht, am kleinsten), `"keep-fonts"` (behält sie), `"drop"` (entfernt die Textschicht). Eine eigene Texterkennung gibt es nicht: Bild-Eingaben bleiben reine Bilder.
 
 ## Datenschutz
 

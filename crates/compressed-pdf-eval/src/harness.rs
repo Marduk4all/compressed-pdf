@@ -66,6 +66,7 @@ fn single_page_pdf(page: &compressed_pdf_core::MrcPage) -> Result<u64, String> {
         Vec::new(),
         WriterOptions {
             object_streams: true,
+            keep_font_programs: false,
         },
     )
     .map_err(|e| e.to_string())?;

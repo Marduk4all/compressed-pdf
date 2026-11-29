@@ -114,6 +114,7 @@ impl PageSource for TiffSource {
             dpi,
             source_bilevel: bilevel,
             dpi_assumed,
+            text_layer: None,
         })
     }
 }
