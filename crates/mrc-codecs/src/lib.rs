@@ -1,0 +1,20 @@
+//! Mask and image codecs.
+//!
+//! Flate masks/images, baseline JPEG and CCITT G4 (encoder + decoder).
+//! JBIG2 generic region follows in M5.
+
+pub mod ccitt;
+pub mod flate;
+pub mod jpeg;
+pub mod select;
+
+use mrc_core::Registry;
+
+/// Registers all codec stages.
+pub fn register(r: &mut Registry) {
+    r.add_mask_encoder("auto", select::AutoMaskEncoder::factory);
+    r.add_mask_encoder("ccitt-g4", ccitt::G4MaskEncoder::factory);
+    r.add_mask_encoder("flate", flate::FlateMaskEncoder::factory);
+    r.add_image_encoder("flate", flate::FlateImageEncoder::factory);
+    r.add_image_encoder("jpeg", jpeg::JpegEncoder::factory);
+}

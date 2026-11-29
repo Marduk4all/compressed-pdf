@@ -1,0 +1,18 @@
+[package]
+name = "mrc-pdf"
+description = "Streaming PDF writer for MRC pages."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mrc-core.workspace = true
+miniz_oxide.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+lopdf.workspace = true
+
+[lints]
+workspace = true

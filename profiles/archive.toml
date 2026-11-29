@@ -1,0 +1,28 @@
+# Profile "archive": higher quality, larger files.
+version = 1
+profile = "archive"
+
+[binarizer]
+name = "otsu"
+
+[foreground]
+name = "lowres_image"
+params = { scale = 0.3333 }
+
+[background]
+scale = 0.5
+
+[image_encoder.background]
+name = "jpeg"
+params = { quality = 65 }
+
+[image_encoder.foreground]
+name = "jpeg"
+params = { quality = 75 }
+
+[image_encoder.photo]
+name = "jpeg"
+params = { quality = 80 }
+
+[photo]
+max_dpi = 300.0

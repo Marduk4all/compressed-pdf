@@ -1,0 +1,28 @@
+# Profile "smallest": maximum compression.
+version = 1
+profile = "smallest"
+
+[binarizer]
+name = "otsu"
+
+[foreground]
+name = "lowres_image"
+params = { scale = 0.1667 }
+
+[background]
+scale = 0.25
+
+[image_encoder.background]
+name = "jpeg"
+params = { quality = 25 }
+
+[image_encoder.foreground]
+name = "jpeg"
+params = { quality = 45 }
+
+[image_encoder.photo]
+name = "jpeg"
+params = { quality = 55 }
+
+[photo]
+max_dpi = 150.0

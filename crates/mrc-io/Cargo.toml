@@ -1,0 +1,15 @@
+[package]
+name = "mrc-io"
+description = "Raster input: PNG, JPEG, TIFF (multi-page)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mrc-core.workspace = true
+png.workspace = true
+zune-jpeg.workspace = true
+tiff.workspace = true
+
+[lints]
+workspace = true

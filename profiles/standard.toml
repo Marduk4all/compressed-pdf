@@ -1,0 +1,25 @@
+# Profile "standard": balanced size and quality.
+version = 1
+profile = "standard"
+
+[binarizer]
+name = "otsu"
+
+[foreground]
+name = "lowres_image"
+params = { scale = 0.25 }
+
+[background]
+scale = 0.3333
+
+[image_encoder.background]
+name = "jpeg"
+params = { quality = 40 }
+
+[image_encoder.foreground]
+name = "jpeg"
+params = { quality = 60 }
+
+[image_encoder.photo]
+name = "jpeg"
+params = { quality = 70 }

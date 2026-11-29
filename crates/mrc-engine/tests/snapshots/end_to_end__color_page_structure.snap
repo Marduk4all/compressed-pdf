@@ -1,0 +1,13 @@
+---
+source: crates/mrc-engine/tests/end_to_end.rs
+expression: s
+---
+1 <</Type /Catalog/Pages 2 0 R/PieceInfo <</MRCCompressor <</LastModified (D:19700101000000Z)/Private 7 0 R>>>>>>
+2 <</Type /Pages/Kids [6 0 R]/Count 1>>
+3 stream <</Type /XObject/Subtype /Image/Width 620/Height 877/ImageMask true/Filter /CCITTFaxDecode/DecodeParms <</K -1/Columns 620/Rows 877/BlackIs1 false>>>>
+4 stream <</Type /XObject/Subtype /Image/Width 155/Height 220/ColorSpace /DeviceRGB/BitsPerComponent 8/Interpolate true/Filter /DCTDecode/Mask 3 0 R>>
+5 stream <</Filter /FlateDecode>>
+6 <</Type /Page/Parent 2 0 R/MediaBox [0 0 595.1508 841.8504]/Resources <</XObject <</Im1 4 0 R>>>>/Contents 5 0 R>>
+7 stream <</Filter /FlateDecode>>
+8 <</Producer (mrc 0.1.0)>>
+9 stream <</Type /ObjStm/N 4/First 22/Filter /FlateDecode>>

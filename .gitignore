@@ -1,0 +1,5 @@
+/target
+/corpus/private/
+/out/
+*.debug/
+.DS_Store

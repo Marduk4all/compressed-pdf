@@ -1,0 +1,10 @@
+# ADR-0004: Own PDF writer, lopdf only for reading/tests
+
+Status: accepted (M1)
+
+## Decision
+`mrc-pdf` contains a small streaming writer (~500 lines): image streams are written as soon as a page is added; catalog, page tree, page and info dictionaries go into object streams (max. 100 objects each); a cross-reference stream (`/W [1 4 2]`) closes the file (PDF 1.5). Option `pdf.object_streams = false` writes PDF 1.4 with a classic xref table.
+`pdf-writer` was not chosen because it does not write object streams; `lopdf` keeps the whole document in memory.
+
+## Determinism
+No dates. `/ID` = first 16 bytes of SHA-256 over all bytes before the xref. Dictionaries keep insertion order. Reals are printed with at most 4 decimals.

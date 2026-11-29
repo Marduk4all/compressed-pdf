@@ -1,0 +1,33 @@
+# Profile "extreme": strongest over-compression. Additionally works at
+# no more than 200 dpi, so a 300 dpi scan is processed at 150 dpi:
+# text gets visibly rougher, but files become very small.
+version = 1
+profile = "extreme"
+
+[working]
+max_mask_dpi = 200.0
+
+[binarizer]
+name = "otsu"
+
+[foreground]
+name = "lowres_image"
+params = { scale = 0.2 }
+
+[background]
+scale = 0.25
+
+[image_encoder.background]
+name = "jpeg"
+params = { quality = 12 }
+
+[image_encoder.foreground]
+name = "jpeg"
+params = { quality = 30 }
+
+[image_encoder.photo]
+name = "jpeg"
+params = { quality = 35 }
+
+[photo]
+max_dpi = 100.0

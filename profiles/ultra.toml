@@ -1,0 +1,29 @@
+# Profile "ultra": over-compression. Text mask stays lossless at full
+# resolution; background and colors become visibly coarser.
+version = 1
+profile = "ultra"
+
+[binarizer]
+name = "otsu"
+
+[foreground]
+name = "lowres_image"
+params = { scale = 0.125 }
+
+[background]
+scale = 0.2
+
+[image_encoder.background]
+name = "jpeg"
+params = { quality = 18 }
+
+[image_encoder.foreground]
+name = "jpeg"
+params = { quality = 35 }
+
+[image_encoder.photo]
+name = "jpeg"
+params = { quality = 45 }
+
+[photo]
+max_dpi = 120.0

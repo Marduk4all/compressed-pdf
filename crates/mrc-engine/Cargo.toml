@@ -1,0 +1,27 @@
+[package]
+name = "mrc-engine"
+description = "Facade: registers all stages, profiles, file and batch processing."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mrc-core.workspace = true
+mrc-segment.workspace = true
+mrc-codecs.workspace = true
+mrc-io.workspace = true
+mrc-pdf.workspace = true
+rayon.workspace = true
+png.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+tiff.workspace = true
+insta.workspace = true
+lopdf.workspace = true
+
+[lints]
+workspace = true
