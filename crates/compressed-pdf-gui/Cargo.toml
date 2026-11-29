@@ -1,0 +1,47 @@
+[package]
+name = "compressed-pdf-gui"
+description = "Minimal desktop GUI: load files, compress to <name>-compressed.pdf, settings dialog."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+compressed-pdf-core.workspace = true
+compressed-pdf-engine.workspace = true
+eframe.workspace = true
+rfd.workspace = true
+serde_json.workspace = true
+log.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "compressed-pdf-gui"
+path = "src/main.rs"
+
+
+[dev-dependencies]
+# Nur Tests und Screenshots (nie ausgeliefert): GUI ohne Fenster rendern.
+egui_kittest = { version = "0.37", features = ["eframe", "wgpu", "snapshot"] }
+
+# Nur macOS: Dateien, die auf das Programm-Icon gezogen werden, empfangen
+# (Apple-Event „Dokumente öffnen“). Gleiche Versionen wie winit,
+# reine Rust-Bindings an AppKit/Foundation.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.5.2"
+objc2-foundation = { version = "0.2.2", features = ["NSAppleEventDescriptor", "NSAppleEventManager", "NSNotification", "NSObject", "NSString", "NSThread", "NSURL"] }
+objc2-app-kit = { version = "0.2.2", features = ["NSApplication"] }
+
+# Wie der Workspace, aber `unsafe` nur verboten statt „forbid“: das kleine
+# macOS-Modul `open_files::macos` braucht Objective-C-Aufrufe (begründet dort).
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "warn"
+panic = "warn"

@@ -1,0 +1,24 @@
+name: Feature request
+description: An idea for Compressed PDF
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the task or the documents, not only the solution. English or German is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Where?
+      options:
+        - Desktop app
+        - Command line
+        - Compression quality / size
+        - Documentation

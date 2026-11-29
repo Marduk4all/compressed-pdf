@@ -4,12 +4,12 @@ Per stage: method, parameters (defaults), known weaknesses, ideas. All
 lengths are in millimetres and converted with the page DPI. Measured numbers
 refer to the private 9-page test letter (300 dpi) unless stated otherwise.
 
-## Normalization (`mrc-core/src/pipeline.rs`)
+## Normalization (`compressed-pdf-core/src/pipeline.rs`)
 - RGB pages whose channels differ by ≤ `gray_tolerance` (6) on ≥ 99.9 % of
   pixels are processed as gray.
 - Above `max_mask_dpi` (400) the page is reduced by an integer factor.
 
-## Binarization (`mrc-segment/src/binarize/`)
+## Binarization (`compressed-pdf-segment/src/binarize/`)
 | name | method | defaults |
 |---|---|---|
 | `otsu` (default) | global Otsu; no ink if class means differ < `min_contrast` (40) | |
@@ -27,14 +27,14 @@ Sauvola/Wolf remain the choice for shadows and gradients.
 Idea: hybrid (Otsu threshold, local fallback in tiles whose histogram is
 not bimodal).
 
-## Connected components (`mrc-segment/src/cc.rs`, `runs`)
+## Connected components (`compressed-pdf-segment/src/cc.rs`, `runs`)
 Row runs, 8-connected union-find over overlapping runs of adjacent rows,
 labels compacted in first-seen order (deterministic). Features: bbox, area,
 fill ratio, stroke width = 2·area/perimeter (perimeter from run edges not
 covered above/below), mean RGB, luma stddev, contrast = mean luma of the
 non-ink pixels in a 2-px frame around the bbox minus mean ink luma.
 
-## Classification (`mrc-segment/src/rules.rs`, `rules`)
+## Classification (`compressed-pdf-segment/src/rules.rs`, `rules`)
 In order:
 1. area < 0.02 mm² → Noise
 2. contrast < 40 → Image (faint marks, show-through)
@@ -56,7 +56,7 @@ Page kind: Blank (no ink, no regions, luma stddev < 3), PhotoOnly (regions
 > 85 % of the page), Bilevel (1-bit source), else Mixed. Blank pages keep
 their background.
 
-## Foreground (`mrc-segment/src/foreground.rs`)
+## Foreground (`compressed-pdf-segment/src/foreground.rs`)
 - `palette_stencil` (default): color per component = median of interior
   pixels (all 4 neighbours ink). Area-weighted histogram (16 levels) seeds up
   to `max_colors` centers ≥ `max_delta` (48, RGB distance) apart, then 3
@@ -66,13 +66,13 @@ their background.
 - `lowres_image`: ink colors bled into the surroundings (push-pull), then
   downscaled; used with the full mask.
 
-## Background (`mrc-core/src/ops.rs`, `mrc-segment/src/inpaint.rs`)
+## Background (`compressed-pdf-core/src/ops.rs`, `compressed-pdf-segment/src/inpaint.rs`)
 Mask dilated by `hole_dilate_mm` (0.25; sweep 0.085→0.35 gave −13 % bg
 bytes, flat beyond 0.25), push-pull pyramid fill, area-average downscale by
 `background.scale`, JPEG. A flat background becomes a fill rectangle only if
 there are no image regions and ≥ 99.8 % of pixels are within 4 levels.
 
-## Mask codecs (`mrc-codecs`)
+## Mask codecs (`compressed-pdf-codecs`)
 `auto` (default) encodes with JBIG2 generic, CCITT G4 and Flate and keeps
 the smallest (ties: earlier candidate).
 - `jbig2-generic`: T.88 generic region, template 0 with default AT pixels,
@@ -88,7 +88,7 @@ exact-match symbols only), expected another 30–50 %.
 ## JPEG
 `jpeg-encoder` with optimized Huffman tables (valid; −20…45 % at low
 quality). Decoding uses `jpeg-decoder`: zune-jpeg mis-decodes very short
-optimized tables (test `crates/mrc-io/tests/jpeg_decode.rs`).
+optimized tables (test `crates/compressed-pdf-io/tests/jpeg_decode.rs`).
 
 ## Known weaknesses / next ideas
 - Mask is ~60 % of the output → lossless JBIG2 symbol coding.

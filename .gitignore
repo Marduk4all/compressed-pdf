@@ -3,3 +3,6 @@
 /out/
 *.debug/
 .DS_Store
+# Zwischenprodukte des Vergleichs (nur comparison.json und die PDFs werden versioniert)
+/docs/images/comparison/*.png
+/.claude/

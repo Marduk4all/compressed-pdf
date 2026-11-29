@@ -1,0 +1,21 @@
+{
+  "compressed_pdf_bytes": 47120,
+  "input": "sample-scan.jpg",
+  "input_bytes": 2203167,
+  "psnr": {
+    "compressed_pdf": 27.095562608778,
+    "standard": 24.998423847806066
+  },
+  "ssim_other": {
+    "compressed_pdf": 0.9320380993903665,
+    "standard": 0.9031663736248984
+  },
+  "ssim_text": {
+    "compressed_pdf": 0.8933185662122893,
+    "standard": 0.7605155027087062
+  },
+  "standard_bytes": 46455,
+  "standard_dpi": 150.0,
+  "standard_jpeg_quality": 7,
+  "typical_150dpi_q60_bytes": 137252
+}

@@ -1,0 +1,116 @@
+# Baut und testet auf Linux, Windows und macOS und prüft, dass die Binaries
+# ohne nachzuinstallierende Laufzeiten/Bibliotheken laufen (wie Leveled Audio / Ducked Audio).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Linux-Pakete für die GUI (egui)
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - name: Pakete
+        run: sudo apt-get update && sudo apt-get install -y musl-tools libxkbcommon-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+      - name: Tests
+        run: cargo test --workspace --all-features
+      - name: GUI-Binary (glibc, braucht die Desktop-Bibliotheken des Systems)
+        run: |
+          cargo build --release -p compressed-pdf-gui
+          readelf -d target/release/compressed-pdf-gui | grep NEEDED
+      - name: Statische Kommandozeile (musl)
+        run: cargo build --release --target x86_64-unknown-linux-musl -p compressed-pdf-cli
+      - name: Keine dynamischen Abhängigkeiten
+        run: |
+          B=target/x86_64-unknown-linux-musl/release/compressed-pdf
+          file "$B"
+          if readelf -l "$B" | grep -q INTERP; then echo "::error::Binary braucht einen dynamischen Loader"; exit 1; fi
+          if readelf -d "$B" | grep -q NEEDED; then echo "::error::Binary braucht dynamische Bibliotheken"; exit 1; fi
+          echo "OK: vollständig statisch"
+      - name: Läuft auf minimalem System (Alpine) und komprimiert das Beispiel
+        run: |
+          cp docs/sample/sample-scan.jpg /tmp/
+          docker run --rm -v "$PWD/target/x86_64-unknown-linux-musl/release:/app" -v /tmp:/data alpine:latest \
+            sh -c "/app/compressed-pdf --version && /app/compressed-pdf compress /data/sample-scan.jpg && ls -l /data/sample-scan-compressed.pdf"
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
+      - name: Tests
+        run: cargo test --workspace --all-features --target x86_64-pc-windows-msvc
+      - name: Release-Binaries x64 und ARM64
+        run: |
+          cargo build --release --target x86_64-pc-windows-msvc -p compressed-pdf-cli -p compressed-pdf-gui
+          cargo build --release --target aarch64-pc-windows-msvc -p compressed-pdf-cli -p compressed-pdf-gui
+      - name: Nur Windows-System-DLLs
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
+          foreach ($exe in @("target\x86_64-pc-windows-msvc\release\compressed-pdf.exe", "target\aarch64-pc-windows-msvc\release\compressed-pdf.exe", "target\x86_64-pc-windows-msvc\release\compressed-pdf-gui.exe", "target\aarch64-pc-windows-msvc\release\compressed-pdf-gui.exe")) {
+            $deps = & $dumpbin /dependents $exe
+            $bad = $deps | Select-String -Pattern 'VCRUNTIME|MSVCP|api-ms-win-crt|ucrtbase'
+            if ($bad) { Write-Error "Unerwünschte DLL-Abhängigkeiten in ${exe}: $bad"; exit 1 }
+          }
+      - name: Binary läuft
+        run: |
+          target\x86_64-pc-windows-msvc\release\compressed-pdf.exe --version
+          target\x86_64-pc-windows-msvc\release\compressed-pdf.exe compress docs\sample\sample-scan.jpg -o out.pdf
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - name: Tests (Apple Silicon)
+        run: cargo test --workspace --all-features
+      - name: Universal-Binaries und App
+        run: |
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release --target $t -p compressed-pdf-cli -p compressed-pdf-gui
+          done
+          lipo -create -output compressed-pdf-universal target/aarch64-apple-darwin/release/compressed-pdf target/x86_64-apple-darwin/release/compressed-pdf
+          lipo -create -output compressed-pdf-gui-universal target/aarch64-apple-darwin/release/compressed-pdf-gui target/x86_64-apple-darwin/release/compressed-pdf-gui
+          lipo -info compressed-pdf-gui-universal
+          scripts/macos-app.sh "$PWD/compressed-pdf-gui-universal" "$PWD"
+          plutil -lint "Compressed PDF.app/Contents/Info.plist"
+      - name: Nur macOS-Systembibliotheken
+        run: |
+          for b in compressed-pdf-universal compressed-pdf-gui-universal; do
+            otool -L $b
+            if otool -L $b | tail -n +2 | grep -v -E '^\s*/(usr/lib|System/Library)/' | grep -v ':$'; then
+              echo "::error::$b: Nicht-System-Bibliothek gelinkt"; exit 1
+            fi
+          done
+      - name: Binary läuft (arm64 und x86_64)
+        run: |
+          arch -arm64 ./compressed-pdf-universal compress docs/sample/sample-scan.jpg -o a.pdf
+          arch -x86_64 ./compressed-pdf-universal compress docs/sample/sample-scan.jpg -o b.pdf
+          cmp a.pdf b.pdf && echo "bytegleich über Architekturen" || echo "::warning::arm64 und x86_64 liefern unterschiedliche Bytes (SIMD im JPEG-Encoder?)"

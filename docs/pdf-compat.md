@@ -1,6 +1,6 @@
 # PDF viewer compatibility
 
-Test files: `cargo run --release -p mrc-engine --example synth`, then `mrc compress out/synth/*`.
+Test files: `cargo run --release -p compressed-pdf-engine --example synth`, then `compressed-pdf compress out/synth/*`.
 
 | Viewer | Engine | M1 result |
 |--------|--------|-----------|
@@ -13,5 +13,5 @@ Test files: `cargo run --release -p mrc-engine --example synth`, then `mrc compr
 Known points:
 - `/Interpolate true` is ignored by pdf.js (acceptable).
 - JBIG2 masks need the default /Decode: with `/Decode [1 0]` PDFKit and pdfium
-  paint the whole page. `mrc-eval` emulates filter output + /Decode, and
-  `crates/mrc-eval/tests/mask_codecs.rs` catches such inversions.
+  paint the whole page. `compressed-pdf-eval` emulates filter output + /Decode, and
+  `crates/compressed-pdf-eval/tests/mask_codecs.rs` catches such inversions.

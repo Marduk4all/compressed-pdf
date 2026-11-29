@@ -1,0 +1,32 @@
+[package]
+name = "compressed-pdf-eval"
+description = "Evaluation harness: reconstruction, quality metrics, A/B reports, regression checks."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+compressed-pdf-core.workspace = true
+compressed-pdf-codecs.workspace = true
+compressed-pdf-io.workspace = true
+compressed-pdf-pdf.workspace = true
+compressed-pdf-engine.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+rayon.workspace = true
+
+[[bin]]
+name = "compressed-pdf-eval"
+path = "src/main.rs"
+
+
+[dev-dependencies]
+png.workspace = true
+
+[lints]
+workspace = true

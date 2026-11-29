@@ -5,23 +5,24 @@ See `PLAN.md` for the full plan and `docs/adr/` for decisions.
 ## Crates
 
 ```
-mrc-cli ──┐
-(mrc-gui) ┴─> mrc-engine ──> mrc-segment ─┐
-                         ├─> mrc-codecs ──┼─> mrc-core
-                         ├─> mrc-io ──────┤
-                         └─> mrc-pdf ─────┘
+compressed-pdf-cli ──┐
+(compressed-pdf-gui) ┴─> compressed-pdf-engine ──> compressed-pdf-segment ─┐
+                         ├─> compressed-pdf-codecs ──┼─> compressed-pdf-core
+                         ├─> compressed-pdf-io ──────┤
+                         └─> compressed-pdf-pdf ─────┘
 ```
 
 | Crate | Responsibility |
 |-------|----------------|
-| `mrc-core` | `Image8`, `Bitmap`, page model (`PageInput`, `PageAnalysis`, `MrcPage`, `PageLayer`), stage traits (`stage.rs`), `Config`, `Registry`, `Pipeline::run_page`, deterministic ops (resample, dilate, push-pull). No I/O. |
-| `mrc-segment` | Prefilter, binarizer, component extraction, classifier, foreground builder, inpainter. |
-| `mrc-codecs` | Mask encoders (`auto` = smallest of `jbig2-generic`, `ccitt-g4`, `flate`) and image encoders (`jpeg`, `flate`); G4 and JBIG2 decoders for tests/input. |
-| `mrc-io` | PNG/JPEG/TIFF readers and image-PDF reader (lopdf; DCT, Flate+predictors, CCITT G4) implementing `PageSource`. |
-| `mrc-pdf` | Streaming PDF writer (object streams, xref stream). |
-| `mrc-engine` | Registers all stages, built-in profiles (`profiles/*.toml`), `compress_file`, `compressed_path`, debug directory sink. |
-| `mrc-cli` | `mrc compress`, `mrc dump-config`, `mrc list-stages`. |
-| `mrc-eval` | Reconstruction of output pages, PSNR/SSIM (text vs. other blocks), `mrc-eval run / ab / check`. |
+| `compressed-pdf-core` | `Image8`, `Bitmap`, page model (`PageInput`, `PageAnalysis`, `MrcPage`, `PageLayer`), stage traits (`stage.rs`), `Config`, `Registry`, `Pipeline::run_page`, deterministic ops (resample, dilate, push-pull). No I/O. |
+| `compressed-pdf-segment` | Prefilter, binarizer, component extraction, classifier, foreground builder, inpainter. |
+| `compressed-pdf-codecs` | Mask encoders (`auto` = smallest of `jbig2-generic`, `ccitt-g4`, `flate`) and image encoders (`jpeg`, `flate`); G4 and JBIG2 decoders for tests/input. |
+| `compressed-pdf-io` | PNG/JPEG/TIFF readers and image-PDF reader (lopdf; DCT, Flate+predictors, CCITT G4) implementing `PageSource`. |
+| `compressed-pdf-pdf` | Streaming PDF writer (object streams, xref stream). |
+| `compressed-pdf-engine` | Registers all stages, built-in profiles (`profiles/*.toml`), `compress_file`, `compressed_path`, debug directory sink. |
+| `compressed-pdf-cli` | `compressed-pdf compress`, `compressed-pdf dump-config`, `compressed-pdf list-stages`. |
+| `compressed-pdf-gui` | eframe/egui window (red theme like Leveled/Ducked Audio): drop zone + load files (rfd), profile choice, result list, cancel, settings dialog (profile + generic editor over the config JSON, validated by building the pipeline). Worker thread + mpsc channel. |
+| `compressed-pdf-eval` | Reconstruction of output pages, PSNR/SSIM (text vs. other blocks), `compressed-pdf-eval run / ab / check`. |
 
 ## Data flow of one page
 
@@ -37,19 +38,19 @@ Pages run in parallel (rayon, chunks of `threads` pages), results are written in
 
 ## Adding a stage variant
 
-1. New file in the crate of that stage (e.g. `crates/mrc-segment/src/binarize/sauvola.rs`), implement the trait from `mrc-core/src/stage.rs`, own `Params` struct with defaults.
+1. New file in the crate of that stage (e.g. `crates/compressed-pdf-segment/src/binarize/sauvola.rs`), implement the trait from `compressed-pdf-core/src/stage.rs`, own `Params` struct with defaults.
 2. One line in that crate's `register()`.
 3. Select it in a config: `[binarizer] name = "sauvola"`.
 
 ## Evaluating a change
 
 ```bash
-mrc-eval run corpus/private -p standard -o results/base
-mrc-eval run corpus/private -c my.toml -o results/new --save-images
-mrc-eval ab results/base results/new
-mrc-eval check results/base results/new   # exit 1 on regression
+compressed-pdf-eval run corpus/private -p standard -o results/base
+compressed-pdf-eval run corpus/private -c my.toml -o results/new --save-images
+compressed-pdf-eval ab results/base results/new
+compressed-pdf-eval check results/base results/new   # exit 1 on regression
 ```
 
 ## Debugging
 
-`mrc compress file.png --debug-dir out/debug` writes per page: binarized image, mask, background, foreground (PNG) and `*_stats.json`.
+`compressed-pdf compress file.png --debug-dir out/debug` writes per page: binarized image, mask, background, foreground (PNG) and `*_stats.json`.

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://marduk4all.github.io/compressed-pdf/sitemap.xml

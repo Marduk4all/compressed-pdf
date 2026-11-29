@@ -1,14 +1,14 @@
 # PLAN – MRC-PDF-Kompressor in Rust
 
-Stand: 2026-11-29 · Status: **M1, M2, M3 und JBIG2 aus M5 umgesetzt; offen: M4 (GUI), Rest von M5** · Grundlage: `prompt-mrc-compressor-rust.md`
+Stand: 2026-11-29 · Status: **M1–M4 und JBIG2 aus M5 umgesetzt; offen: Rest von M5 (statischer Build, Linux/Windows-Test der GUI)** · Grundlage: `prompt-mrc-compressor-rust.md`
 
 Dieser Plan ist das Ergebnis der Planungsphase. Es gibt noch keinen Produktivcode. Alle Rückfragen in Abschnitt 1 sind **mit dem vorgeschlagenen Default entschieden** (Freigabe vom 2026-11-29).
 
-**Änderung 2026-11-29 – GUI vereinfacht:** Die GUI hat zunächst nur einen Button „Dateien laden…“ (Dateidialog, Mehrfachauswahl). Drag & Drop kommt später (siehe „Später“). Für jede gewählte Datei `name.ext` entsteht `name-compressed.pdf` im selben Ordner. Gibt es die Datei schon, wird `name-compressed-2.pdf` usw. verwendet; es wird nie überschrieben. Ein Einstellungen-Button öffnet einen Dialog mit Profilwahl und allen Parametern. Vorschau, Vorher/Nachher-Vergleich und Schichtenansicht **entfallen**. Zwischenergebnisse gibt es nur noch über die CLI (`--debug-dir`) und `mrc-eval debug`. Die CLI nutzt dasselbe Namensschema, wenn `-o` fehlt.
+**Änderung 2026-11-29 – GUI vereinfacht:** Die GUI hat zunächst nur einen Button „Dateien laden…“ (Dateidialog, Mehrfachauswahl). Drag & Drop kommt später (siehe „Später“). Für jede gewählte Datei `name.ext` entsteht `name-compressed.pdf` im selben Ordner. Gibt es die Datei schon, wird `name-compressed-2.pdf` usw. verwendet; es wird nie überschrieben. Ein Einstellungen-Button öffnet einen Dialog mit Profilwahl und allen Parametern. Vorschau, Vorher/Nachher-Vergleich und Schichtenansicht **entfallen**. Zwischenergebnisse gibt es nur noch über die CLI (`--debug-dir`) und `compressed-pdf-eval debug`. Die CLI nutzt dasselbe Namensschema, wenn `-o` fehlt.
 
 **Änderungen 2026-11-29 nach Readiris-Vergleich:** M3 (CCITT G4) wurde vor M2 gezogen und ist umgesetzt. Leere Seiten werden nicht durch Weiß ersetzt, sondern behalten ihren Hintergrund (Papierton, Falze, Durchscheinen); nur die Maske entfällt. Entfernen bleibt per `pdf.blank_pages = "drop"` möglich.
 
-Arbeitsnamen: Workspace `mrc`, Binaries `mrc` (CLI) und `mrc-gui`.
+Name: **Compressed PDF** (wie Leveled Audio / Ducked Audio). Binaries `compressed-pdf` (CLI), `compressed-pdf-gui`, `compressed-pdf-eval`.
 
 ---
 
@@ -58,7 +58,7 @@ Weitere Annahmen ohne Rückfrage:
 
 ## 2. Crate-Auswahl und Eigenimplementierungen
 
-Grundsätze: Nur reine Rust-Crates, nur permissive Lizenzen, `default-features = false` wo möglich, `cargo-deny` in CI prüft Lizenzen, Duplikate und Advisories. Die Bibliothekscrates (`mrc-core`, `mrc-segment`, `mrc-codecs`) brauchen so wenig Abhängigkeiten wie möglich.
+Grundsätze: Nur reine Rust-Crates, nur permissive Lizenzen, `default-features = false` wo möglich, `cargo-deny` in CI prüft Lizenzen, Duplikate und Advisories. Die Bibliothekscrates (`compressed-pdf-core`, `compressed-pdf-segment`, `compressed-pdf-codecs`) brauchen so wenig Abhängigkeiten wie möglich.
 
 ### 2.1 Laufzeit-Abhängigkeiten
 
@@ -122,7 +122,7 @@ Bewusst **nicht** verwendet:
 | Umfang | ≈ 900 Zeilen + Tests | – | – |
 | Erweiterbarkeit (Textschicht, PDF/A, XMP) | im Design vorgesehen | gut | gut |
 
-**Entscheidung:** Eigener Writer in `mrc-pdf::write` (Streaming, Object Streams, Xref-Stream). `lopdf` nur zum **Lesen** von Bild-PDFs und in Tests zum Parsen unserer Ausgabe (unabhängige Strukturprüfung). → ADR-0004.
+**Entscheidung:** Eigener Writer in `compressed-pdf-pdf::write` (Streaming, Object Streams, Xref-Stream). `lopdf` nur zum **Lesen** von Bild-PDFs und in Tests zum Parsen unserer Ausgabe (unabhängige Strukturprüfung). → ADR-0004.
 
 ### 2.5 Eigenimplementierungen mit Aufwand
 
@@ -130,23 +130,23 @@ Aufwand in Personentagen (PT) für eine erfahrene Entwicklerin bzw. einen erfahr
 
 | Komponente | Crate | Inhalt | Aufwand |
 |------------|-------|--------|---------|
-| Bildpuffer, Bitmaps, Views | `mrc-core` | Typen, Stride, Konvertierungen, Iteratoren | 2 PT |
-| Downsampling (Flächenmittel, ganzzahlig und gebrochen), Upsampling | `mrc-core::ops` | deterministisch, Integer | 1,5 PT |
-| Integralbilder, Binarisierung (Otsu, Niblack, Sauvola, Wolf) | `mrc-segment` | inkl. Quadrat-Integral in `u64` | 3 PT |
-| Connected Components (Run-basiert, Union-Find) + Merkmale | `mrc-segment` | Fläche, Bbox, Füllgrad, Strichstärke, Farbe, Kontrast | 4 PT |
-| Klassifikation Text/Bild/Linie/Rauschen + Bildregionen | `mrc-segment` | regelbasiert, DPI-skaliert | 4 PT |
-| Inpainting (Push-Pull-Pyramide) | `mrc-segment` | mit Gewichten, Masken-Dilatation | 2 PT |
-| Vordergrund-Erzeugung (Farbausbreitung, Palette, Farbcluster) | `mrc-segment` | k-means/Median-Cut deterministisch | 3 PT |
-| CCITT G4 Encoder + Decoder (+ G3 1D/2D Decoder für Eingaben) | `mrc-codecs` | T.4/T.6, Modi Pass/Horizontal/Vertical, EOFB | 5 PT |
-| JBIG2 Generic Region Encoder + Decoder (MQ-Coder) | `mrc-codecs` | T.88 Template 0–3, TPGDON, eingebettetes PDF-Format | 7 PT |
-| Flate-Predictors (PNG Up/Paeth) für Masken und Paletten | `mrc-codecs` | Predictor-Auswahl pro Zeile | 1 PT |
-| PDF-Writer (Object Streams, Xref-Stream, Metadaten) | `mrc-pdf` | inkl. Golden-Tests | 5 PT |
-| Bild-PDF-Reader (Extraktion, Filterketten, Predictors, Farbräume, Inline-Images, Strips) | `mrc-pdf` | auf `lopdf` aufsetzend | 4 PT |
-| Metriken (PSNR, SSIM, Kantenmetrik), Rekonstruktion der MRC-Seite | `mrc-eval` | | 3 PT |
-| Benchmark-Harness, A/B-Report, Regressionen | `mrc-eval` | CSV/JSON/Markdown | 4 PT |
-| Zähl-Allokator für Speicherspitzen | `mrc-eval` | `GlobalAlloc`-Wrapper | 0,5 PT |
-| CLI | `mrc-cli` | | 2 PT |
-| GUI | `mrc-gui` | Drop-Fenster, Statusliste, Abbruch, Einstellungsdialog | 3 PT |
+| Bildpuffer, Bitmaps, Views | `compressed-pdf-core` | Typen, Stride, Konvertierungen, Iteratoren | 2 PT |
+| Downsampling (Flächenmittel, ganzzahlig und gebrochen), Upsampling | `compressed-pdf-core::ops` | deterministisch, Integer | 1,5 PT |
+| Integralbilder, Binarisierung (Otsu, Niblack, Sauvola, Wolf) | `compressed-pdf-segment` | inkl. Quadrat-Integral in `u64` | 3 PT |
+| Connected Components (Run-basiert, Union-Find) + Merkmale | `compressed-pdf-segment` | Fläche, Bbox, Füllgrad, Strichstärke, Farbe, Kontrast | 4 PT |
+| Klassifikation Text/Bild/Linie/Rauschen + Bildregionen | `compressed-pdf-segment` | regelbasiert, DPI-skaliert | 4 PT |
+| Inpainting (Push-Pull-Pyramide) | `compressed-pdf-segment` | mit Gewichten, Masken-Dilatation | 2 PT |
+| Vordergrund-Erzeugung (Farbausbreitung, Palette, Farbcluster) | `compressed-pdf-segment` | k-means/Median-Cut deterministisch | 3 PT |
+| CCITT G4 Encoder + Decoder (+ G3 1D/2D Decoder für Eingaben) | `compressed-pdf-codecs` | T.4/T.6, Modi Pass/Horizontal/Vertical, EOFB | 5 PT |
+| JBIG2 Generic Region Encoder + Decoder (MQ-Coder) | `compressed-pdf-codecs` | T.88 Template 0–3, TPGDON, eingebettetes PDF-Format | 7 PT |
+| Flate-Predictors (PNG Up/Paeth) für Masken und Paletten | `compressed-pdf-codecs` | Predictor-Auswahl pro Zeile | 1 PT |
+| PDF-Writer (Object Streams, Xref-Stream, Metadaten) | `compressed-pdf-pdf` | inkl. Golden-Tests | 5 PT |
+| Bild-PDF-Reader (Extraktion, Filterketten, Predictors, Farbräume, Inline-Images, Strips) | `compressed-pdf-pdf` | auf `lopdf` aufsetzend | 4 PT |
+| Metriken (PSNR, SSIM, Kantenmetrik), Rekonstruktion der MRC-Seite | `compressed-pdf-eval` | | 3 PT |
+| Benchmark-Harness, A/B-Report, Regressionen | `compressed-pdf-eval` | CSV/JSON/Markdown | 4 PT |
+| Zähl-Allokator für Speicherspitzen | `compressed-pdf-eval` | `GlobalAlloc`-Wrapper | 0,5 PT |
+| CLI | `compressed-pdf-cli` | | 2 PT |
+| GUI | `compressed-pdf-gui` | Drop-Fenster, Statusliste, Abbruch, Einstellungsdialog | 3 PT |
 
 Summe Eigenimplementierung: ≈ 54 PT. Mit Integration, Kompatibilitätstests über Viewer und Puffer realistisch **12–14 Wochen** für eine Person (siehe Meilensteine).
 
@@ -158,29 +158,29 @@ Summe Eigenimplementierung: ≈ 54 PT. Mit Integration, Kompatibilitätstests ü
 
 ```mermaid
 graph TD
-  core[mrc-core<br/>Typen, Traits, Config, Pipeline, Registry]
-  seg[mrc-segment] --> core
-  cod[mrc-codecs] --> core
-  pdf[mrc-pdf] --> core
-  io[mrc-io<br/>PNG/JPEG/TIFF-Eingabe] --> core
+  core[compressed-pdf-core<br/>Typen, Traits, Config, Pipeline, Registry]
+  seg[compressed-pdf-segment] --> core
+  cod[compressed-pdf-codecs] --> core
+  pdf[compressed-pdf-pdf] --> core
+  io[compressed-pdf-io<br/>PNG/JPEG/TIFF-Eingabe] --> core
   io --> cod
   pdf --> cod
-  eng[mrc-engine<br/>Fassade: Registry befüllen,<br/>Batch, Dokumente] --> seg
+  eng[compressed-pdf-engine<br/>Fassade: Registry befüllen,<br/>Batch, Dokumente] --> seg
   eng --> cod
   eng --> pdf
   eng --> io
-  eval[mrc-eval] --> eng
-  cli[mrc-cli] --> eng
+  eval[compressed-pdf-eval] --> eng
+  cli[compressed-pdf-cli] --> eng
   cli --> eval
-  gui[mrc-gui] --> eng
+  gui[compressed-pdf-gui] --> eng
 ```
 
 Gegenüber der Vorgabe gibt es zwei zusätzliche Crates:
 
-- **`mrc-io`** – Laden von Rasterformaten. So bleibt `mrc-core` frei von I/O.
-- **`mrc-engine`** – registriert alle Standard-Implementierungen in der Registry und bietet die Batch-API. Ohne diese Fassade müsste `mrc-core` von `mrc-segment`/`mrc-codecs` abhängen (Zyklus) oder CLI und GUI würden die Verdrahtung duplizieren.
+- **`compressed-pdf-io`** – Laden von Rasterformaten. So bleibt `compressed-pdf-core` frei von I/O.
+- **`compressed-pdf-engine`** – registriert alle Standard-Implementierungen in der Registry und bietet die Batch-API. Ohne diese Fassade müsste `compressed-pdf-core` von `compressed-pdf-segment`/`compressed-pdf-codecs` abhängen (Zyklus) oder CLI und GUI würden die Verdrahtung duplizieren.
 
-`mrc-core` enthält die Orchestrierung (`Pipeline::run_page`), arbeitet aber nur mit Trait-Objekten.
+`compressed-pdf-core` enthält die Orchestrierung (`Pipeline::run_page`), arbeitet aber nur mit Trait-Objekten.
 
 ### 3.2 Verzeichnisbaum
 
@@ -198,7 +198,7 @@ mrc/
 │   ├── adr/                      # 0001-…md, siehe Anhang B
 │   └── pdf-compat.md             # Viewer-Matrix, bekannte Eigenheiten
 ├── crates/
-│   ├── mrc-core/src/
+│   ├── compressed-pdf-core/src/
 │   │   ├── lib.rs
 │   │   ├── image.rs              # GrayImage, RgbImage, Views, Stride
 │   │   ├── bitmap.rs             # Bitmap (1 bpp, gepackt), BitmapView
@@ -213,7 +213,7 @@ mrc/
 │   │   ├── debug.rs              # DebugSink, DebugArtifact
 │   │   ├── progress.rs           # Progress, CancelToken
 │   │   └── error.rs
-│   ├── mrc-segment/src/
+│   ├── compressed-pdf-segment/src/
 │   │   ├── lib.rs                # register(&mut Registry)
 │   │   ├── prefilter/            # none.rs, median3.rs
 │   │   ├── binarize/             # otsu.rs, niblack.rs, sauvola.rs, wolf.rs
@@ -222,21 +222,21 @@ mrc/
 │   │   ├── mask/                 # cleanup.rs (despeckle, smoothing)
 │   │   ├── foreground/           # lowres.rs, palette_stencil.rs, bleed.rs
 │   │   └── inpaint/              # pushpull.rs, mean.rs
-│   ├── mrc-codecs/src/
+│   ├── compressed-pdf-codecs/src/
 │   │   ├── lib.rs
 │   │   ├── ccitt/                # tables.rs, encode_g4.rs, decode.rs (G3/G4)
 │   │   ├── jbig2/                # mq.rs, generic.rs, segments.rs, decode.rs
 │   │   ├── flate.rs              # miniz/zopfli, PNG-Predictors
 │   │   ├── jpeg.rs               # jpeg-encoder / zune-jpeg Anbindung
 │   │   └── select.rs             # "auto": kleinsten Mask-Codec wählen
-│   ├── mrc-io/src/               # png.rs, jpeg.rs, tiff.rs, detect.rs
-│   ├── mrc-pdf/src/
+│   ├── compressed-pdf-io/src/               # png.rs, jpeg.rs, tiff.rs, detect.rs
+│   ├── compressed-pdf-pdf/src/
 │   │   ├── write/                # object.rs, objstm.rs, xref.rs, content.rs, page.rs, meta.rs
 │   │   └── read/                 # extract.rs, filters.rs, colorspace.rs
-│   ├── mrc-engine/src/           # engine.rs, batch.rs, document.rs, sources.rs
-│   ├── mrc-eval/src/             # metrics/, reconstruct.rs, harness.rs, report.rs, alloc.rs
-│   ├── mrc-cli/src/main.rs
-│   └── mrc-gui/src/              # app.rs (Laden-Button + Statusliste), settings.rs, i18n.rs
+│   ├── compressed-pdf-engine/src/           # engine.rs, batch.rs, document.rs, sources.rs
+│   ├── compressed-pdf-eval/src/             # metrics/, reconstruct.rs, harness.rs, report.rs, alloc.rs
+│   ├── compressed-pdf-cli/src/main.rs
+│   └── compressed-pdf-gui/src/              # app.rs (Laden-Button + Statusliste), settings.rs, i18n.rs
 ├── profiles/                     # archive.toml, standard.toml, smallest.toml
 ├── corpus/                       # siehe Abschnitt 8
 ├── fuzz/                         # cargo-fuzz targets (pdf_read, tiff_read, g4_decode, jbig2_decode)
@@ -252,7 +252,7 @@ Regel für spätere Bearbeiter: **Eine neue Variante einer Stufe = eine neue Dat
 
 Nur Signaturen. Alle öffentlichen Typen sind `Send + Sync`, wo sinnvoll.
 
-### 4.1 Bilder und Bitmaps (`mrc-core::image`, `bitmap`, `geom`)
+### 4.1 Bilder und Bitmaps (`compressed-pdf-core::image`, `bitmap`, `geom`)
 
 ```rust
 /// Resolution in dots per inch. Separate x/y because some scanners differ.
@@ -304,7 +304,7 @@ impl Bitmap {
 }
 ```
 
-### 4.2 Seitenmodell (`mrc-core::page`, `component`)
+### 4.2 Seitenmodell (`compressed-pdf-core::page`, `component`)
 
 ```rust
 /// One page as delivered by an input source.
@@ -376,7 +376,7 @@ pub enum PageLayer {
 }
 ```
 
-### 4.3 Kodierte Daten (`mrc-core::stage`)
+### 4.3 Kodierte Daten (`compressed-pdf-core::stage`)
 
 ```rust
 pub struct EncodedImage {
@@ -396,7 +396,7 @@ pub struct EncodedMask {
 }
 ```
 
-### 4.4 Traits der Pipeline-Stufen (`mrc-core::stage`)
+### 4.4 Traits der Pipeline-Stufen (`compressed-pdf-core::stage`)
 
 ```rust
 /// Shared context handed to every stage call.
@@ -474,7 +474,7 @@ pub trait ImageEncoder: Stage {
 pub enum ImageRole { Background, Foreground, Photo }
 ```
 
-Codec-Decoder für Tests und Eingabe stehen in `mrc-codecs` als freie Funktionen (`ccitt::decode_g4`, `jbig2::decode_generic`), nicht als Traits, weil sie keine austauschbare Pipeline-Stufe sind.
+Codec-Decoder für Tests und Eingabe stehen in `compressed-pdf-codecs` als freie Funktionen (`ccitt::decode_g4`, `jbig2::decode_generic`), nicht als Traits, weil sie keine austauschbare Pipeline-Stufe sind.
 
 ### 4.5 Registry und Konfiguration
 
@@ -490,7 +490,7 @@ impl Registry {
     pub fn new() -> Self;
     pub fn add_binarizer(&mut self, name: &'static str, f: Factory<dyn Binarizer>);
     // … add_* for every stage trait
-    pub fn names(&self) -> RegistryListing;  // for CLI `mrc list-stages` and GUI
+    pub fn names(&self) -> RegistryListing;  // for CLI `compressed-pdf list-stages` and GUI
     pub fn build_pipeline(&self, cfg: &Config) -> Result<Pipeline, ConfigError>;
 }
 
@@ -547,7 +547,7 @@ pub enum DebugImage<'a> { Gray(ImageView<'a, 1>), Rgb(ImageView<'a, 3>), Bits(&'
 #[derive(Clone, Default)]
 pub struct CancelToken(/* Arc<AtomicBool> */);
 
-/// Batch level (mrc-engine).
+/// Batch level (compressed-pdf-engine).
 pub trait ProgressSink: Send + Sync {
     fn on_event(&self, ev: ProgressEvent);   // FileStarted, PageDone{..}, PageFailed{..}, FileDone{..}
 }
@@ -560,7 +560,7 @@ pub enum PageError {
 }
 ```
 
-### 4.7 Ein- und Ausgabe (`mrc-engine`, `mrc-pdf`)
+### 4.7 Ein- und Ausgabe (`compressed-pdf-engine`, `compressed-pdf-pdf`)
 
 ```rust
 /// Anything that yields pages lazily (keeps memory bounded for large TIFFs/PDFs).
@@ -763,7 +763,7 @@ Beispiel: Seite A4, 300 dpi Scan (2480×3508 px), Hintergrund 1/3 (827×1170), V
 10 0 obj << /Type /ObjStm /N 4 /First 24 /Filter /FlateDecode /Length … >>
 stream                                             % enthält Objekte 1, 2, 3, 9
   1 0 obj << /Type /Catalog /Pages 2 0 R
-             /PieceInfo << /MRCCompressor << /LastModified (D:…)
+             /PieceInfo << /CompressedPDF << /LastModified (D:…)
                                              /Private 20 0 R >> >> >>
   2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >>
   3 0 obj << /Type /Page /Parent 2 0 R
@@ -871,17 +871,17 @@ corpus/
 | Kantenschärfe der Maske | Mittlere Gradientenstärke des Originals auf der Maskenkontur geteilt durch die maximal erreichbare (Kontur im Gradientenmaximum = 1,0) und Kanten-F1 gegenüber einem Sobel-Kantenbild |
 | Segmentierungsgüte (nur synthetisch) | Pixel-Precision/Recall/F1 der Maske gegen Ground Truth |
 | Laufzeit | je Stufe (monotone Uhr nur im Harness, nicht in der Pipeline), Seiten/s im Batch |
-| Speicher | Spitzenallokation je Seite über Zähl-Allokator (`GlobalAlloc`-Wrapper in `mrc-eval`) |
+| Speicher | Spitzenallokation je Seite über Zähl-Allokator (`GlobalAlloc`-Wrapper in `compressed-pdf-eval`) |
 
-**Rekonstruktion:** Für die Qualitätsmetriken wird die Seite nicht über einen PDF-Renderer gerendert, sondern mit unseren eigenen Decodern aus den Ebenen zusammengesetzt (`mrc-eval::reconstruct`): Hintergrund bilinear hochskalieren, Vordergrund/Stencils durch die Maske darüberlegen. Das entspricht der PDF-Semantik. Optional (wenn `hayro` sich bewährt) zusätzlich echtes Rendering zur Gegenprobe.
+**Rekonstruktion:** Für die Qualitätsmetriken wird die Seite nicht über einen PDF-Renderer gerendert, sondern mit unseren eigenen Decodern aus den Ebenen zusammengesetzt (`compressed-pdf-eval::reconstruct`): Hintergrund bilinear hochskalieren, Vordergrund/Stencils durch die Maske darüberlegen. Das entspricht der PDF-Semantik. Optional (wenn `hayro` sich bewährt) zusätzlich echtes Rendering zur Gegenprobe.
 
 ### 8.3 Werkzeuge
 
 ```
-mrc-eval run    --config profiles/standard.toml --corpus corpus/ --out results/std/
-mrc-eval ab     results/A/ results/B/ --report ab.md
-mrc-eval check  results/new/ --baseline corpus/baseline.json
-mrc-eval debug  datei.png --config … --out debug/      # alle Zwischenbilder + JSON
+compressed-pdf-eval run    --config profiles/standard.toml --corpus corpus/ --out results/std/
+compressed-pdf-eval ab     results/A/ results/B/ --report ab.md
+compressed-pdf-eval check  results/new/ --baseline corpus/baseline.json
+compressed-pdf-eval debug  datei.png --config … --out debug/      # alle Zwischenbilder + JSON
 ```
 
 - Ausgabe von `run`: `pages.csv`, `pages.json`, `summary.json` (geometrische Mittel je Kategorie).
@@ -928,12 +928,12 @@ Aufwand in Personentagen (PT), Kalenderwochen bei Vollzeit einer Person. Jeder M
 ### M1 – Fundament: erstes gültiges MRC-PDF per CLI (≈ 12 PT, 2,5 Wochen)
 
 - Workspace, `rust-toolchain.toml`, Lints, `cargo-deny`, CI-Skript, `git init`.
-- `mrc-core`: Bildtypen, Bitmap, Config v1, Traits, Registry, Pipeline-Gerüst, `DebugSink`, Fehler.
-- `mrc-io`: PNG, JPEG, TIFF (Mehrseiten).
+- `compressed-pdf-core`: Bildtypen, Bitmap, Config v1, Traits, Registry, Pipeline-Gerüst, `DebugSink`, Fehler.
+- `compressed-pdf-io`: PNG, JPEG, TIFF (Mehrseiten).
 - Platzhalter-Stufen: `otsu`-Binarisierung, alles dunkle = Maske, `mean`-Inpainting, `lowres_image`-Vordergrund.
-- `mrc-codecs`: Flate (+ Predictor) für Masken, JPEG über `jpeg-encoder`.
-- `mrc-pdf::write`: Object Streams, Xref-Stream, explizite `/Mask`, `/ImageMask`-Stencil, PieceInfo.
-- `mrc-cli`: `mrc compress in.png -o out.pdf --profile standard`, `--debug-dir`.
+- `compressed-pdf-codecs`: Flate (+ Predictor) für Masken, JPEG über `jpeg-encoder`.
+- `compressed-pdf-pdf::write`: Object Streams, Xref-Stream, explizite `/Mask`, `/ImageMask`-Stencil, PieceInfo.
+- `compressed-pdf-cli`: `compressed-pdf compress in.png -o out.pdf --profile standard`, `--debug-dir`.
 - ADRs 0001–0006, `ARCHITECTURE.md`-Gerüst.
 
 **Abnahme:** Für 5 Testbilder entsteht je ein PDF, das in allen fünf Viewern korrekt aussieht. `lopdf` parst es. Gleiches Ergebnis bei zwei Läufen (Hash). Golden-Test für die Struktur ist grün. Polarität (`/Decode`) ist pro Viewer dokumentiert.
@@ -943,12 +943,12 @@ Aufwand in Personentagen (PT), Kalenderwochen bei Vollzeit einer Person. Jeder M
 - Binarisierer `sauvola`, `niblack`, `wolf`; Integralbilder.
 - CC (Runs + Union-Find), Merkmale, regelbasierte Klassifikation, Bildregionen, `PageKind` mit Sonderfällen.
 - `pushpull`-Inpainting, Dilatation, Weißer-Hintergrund-Optimierung, Farbausbreitung, `palette_stencil`.
-- `mrc-eval`: Rekonstruktion, PSNR/SSIM, Kantenmetrik, Masken-F1, Zähl-Allokator, `run`/`ab`/`check`/`debug`, CSV/JSON/Markdown.
+- `compressed-pdf-eval`: Rekonstruktion, PSNR/SSIM, Kantenmetrik, Masken-F1, Zähl-Allokator, `run`/`ab`/`check`/`debug`, CSV/JSON/Markdown.
 - Korpus-Struktur, `xtask corpus-gen` für synthetische Seiten, erste Baseline.
 - Bild-PDF-Eingabe (DCT, Flate, Lzw; CCITT folgt mit M3).
 - `ALGORITHMS.md` erste Fassung.
 
-**Abnahme:** `mrc-eval run` über das Korpus erzeugt einen Report. Masken-F1 synthetisch ≥ 0,93. Median-Faktor gegenüber Referenz-JPEG ≥ 8× bei Briefen (G4 fehlt noch). A/B-Report Otsu vs. Sauvola zeigt nachvollziehbar den Unterschied.
+**Abnahme:** `compressed-pdf-eval run` über das Korpus erzeugt einen Report. Masken-F1 synthetisch ≥ 0,93. Median-Faktor gegenüber Referenz-JPEG ≥ 8× bei Briefen (G4 fehlt noch). A/B-Report Otsu vs. Sauvola zeigt nachvollziehbar den Unterschied.
 
 ### M3 – CCITT G4 (≈ 7 PT, 1,5 Wochen)
 
@@ -963,8 +963,8 @@ Aufwand in Personentagen (PT), Kalenderwochen bei Vollzeit einer Person. Jeder M
 
 - eframe-Fenster mit Button „Dateien laden…“ (`rfd`, unter Linux über das xdg-Portal, Mehrfachauswahl). Kein Drag & Drop in diesem Meilenstein.
 - Ausgabe `name-compressed.pdf` neben dem Original (Namensschema siehe Kopf des Plans).
-- Hintergrund-Worker über `mrc-engine`. Pro Datei eine Statuszeile: wartet / läuft (Seite x/y) / fertig mit Größe und Faktor / Fehler. Ein Button bricht alles ab (`CancelToken`).
-- Button „Einstellungen“: Dialog mit Profilwahl und einer aus der Config erzeugten Parameterliste, Laden/Speichern als TOML. Die Einstellungen werden im Konfigurationsordner des Nutzers gespeichert (`~/.config/mrc/settings.toml` bzw. Plattformäquivalent, ohne Zusatz-Crate).
+- Hintergrund-Worker über `compressed-pdf-engine`. Pro Datei eine Statuszeile: wartet / läuft (Seite x/y) / fertig mit Größe und Faktor / Fehler. Ein Button bricht alles ab (`CancelToken`).
+- Button „Einstellungen“: Dialog mit Profilwahl und einer aus der Config erzeugten Parameterliste, Laden/Speichern als TOML. Die Einstellungen werden im Konfigurationsordner des Nutzers gespeichert (`~/.config/compressed-pdf/settings.toml` bzw. Plattformäquivalent, ohne Zusatz-Crate).
 
 **Abnahme:** 20 Dateien auf einmal geladen → 20 `-compressed.pdf` daneben, unter Wayland und X11 (CachyOS). Abbruch reagiert < 0,5 s, Fenster bleibt flüssig. Geänderte Einstellungen wirken beim nächsten Drop und bleiben nach Neustart erhalten. Baubar unter Windows und macOS.
 
@@ -1066,7 +1066,7 @@ blank_pages = "keep"
 
 ## Anhang B: Geplante Dokumente und ADRs
 
-- `docs/adr/0001-workspace-and-crate-boundaries.md` (inkl. `mrc-io`, `mrc-engine`)
+- `docs/adr/0001-workspace-and-crate-boundaries.md` (inkl. `compressed-pdf-io`, `compressed-pdf-engine`)
 - `0002-pure-rust-dependency-policy.md` (Crate-Liste, cargo-deny)
 - `0003-gui-egui.md`
 - `0004-own-pdf-writer-lopdf-reader.md`
@@ -1076,4 +1076,4 @@ blank_pages = "keep"
 - `0008-config-schema-and-registry.md`
 - `0009-mask-codec-selection.md` (M3/M5)
 
-`OPTIMIZATION_GUIDE.md` wird pro Stufe eine Tabelle „relevante Dateien / Trait / Tests / Benchmark-Befehl / Metrik, die sich verbessern soll“ enthalten. Damit kann ein Modell mit begrenztem Kontext z. B. nur `crates/mrc-segment/src/binarize/` + `crates/mrc-core/src/stage.rs` + den Guide lesen und eine neue Binarisierung bauen, registrieren und per `mrc-eval ab` bewerten.
+`OPTIMIZATION_GUIDE.md` wird pro Stufe eine Tabelle „relevante Dateien / Trait / Tests / Benchmark-Befehl / Metrik, die sich verbessern soll“ enthalten. Damit kann ein Modell mit begrenztem Kontext z. B. nur `crates/compressed-pdf-segment/src/binarize/` + `crates/compressed-pdf-core/src/stage.rs` + den Guide lesen und eine neue Binarisierung bauen, registrieren und per `compressed-pdf-eval ab` bewerten.

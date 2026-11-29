@@ -6,14 +6,17 @@ members = ["crates/*"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
+authors = ["The Compressed PDF authors"]
+repository = "https://github.com/Marduk4all/compressed-pdf"
+homepage = "https://marduk4all.github.io/compressed-pdf/"
 
 [workspace.dependencies]
-mrc-core = { path = "crates/mrc-core" }
-mrc-segment = { path = "crates/mrc-segment" }
-mrc-codecs = { path = "crates/mrc-codecs" }
-mrc-io = { path = "crates/mrc-io" }
-mrc-pdf = { path = "crates/mrc-pdf" }
-mrc-engine = { path = "crates/mrc-engine" }
+compressed-pdf-core = { path = "crates/compressed-pdf-core" }
+compressed-pdf-segment = { path = "crates/compressed-pdf-segment" }
+compressed-pdf-codecs = { path = "crates/compressed-pdf-codecs" }
+compressed-pdf-io = { path = "crates/compressed-pdf-io" }
+compressed-pdf-pdf = { path = "crates/compressed-pdf-pdf" }
+compressed-pdf-engine = { path = "crates/compressed-pdf-engine" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "1.2"
@@ -29,6 +32,8 @@ sha2 = "0.11"
 log = "0.4"
 env_logger = "0.11"
 lopdf = { version = "0.47", default-features = false }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wayland", "x11", "accesskit", "clipboard"] }
+rfd = "0.18"
 insta = "1.49"
 fax = "0.3"
 hayro-jbig2 = "0.4"
