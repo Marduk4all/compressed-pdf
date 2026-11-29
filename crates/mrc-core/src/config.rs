@@ -92,9 +92,9 @@ impl Default for BackgroundConfig {
     fn default() -> Self {
         BackgroundConfig {
             scale: 1.0 / 3.0,
-            hole_dilate_mm: 0.085,
+            hole_dilate_mm: 0.25,
             flat_threshold: 4,
-            flat_fraction: 0.98,
+            flat_fraction: 0.998,
         }
     }
 }
@@ -191,10 +191,10 @@ impl Default for Config {
             working: WorkingConfig::default(),
             prefilter: StageConfig::named("none"),
             binarizer: StageConfig::named("otsu"),
-            components: StageConfig::named("none"),
-            classifier: StageConfig::named("simple"),
+            components: StageConfig::named("runs"),
+            classifier: StageConfig::named("rules"),
             mask_refiner: Vec::new(),
-            foreground: StageConfig::named("lowres_image"),
+            foreground: StageConfig::named("palette_stencil"),
             inpainter: StageConfig::named("pushpull"),
             background: BackgroundConfig::default(),
             photo: PhotoConfig::default(),

@@ -5,9 +5,15 @@ profile = "smallest"
 [binarizer]
 name = "otsu"
 
+[components]
+name = "runs"
+
+[classifier]
+name = "rules"
+
 [foreground]
-name = "lowres_image"
-params = { scale = 0.1667 }
+name = "palette_stencil"
+params = { max_colors = 4, residual_scale = 0.1667 }
 
 [background]
 scale = 0.25

@@ -5,9 +5,15 @@ profile = "archive"
 [binarizer]
 name = "otsu"
 
+[components]
+name = "runs"
+
+[classifier]
+name = "rules"
+
 [foreground]
-name = "lowres_image"
-params = { scale = 0.3333 }
+name = "palette_stencil"
+params = { max_colors = 8, residual_scale = 0.3333 }
 
 [background]
 scale = 0.5

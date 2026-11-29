@@ -60,6 +60,9 @@ impl ImageEncoder for JpegEncoder {
         };
         let mut out = Vec::new();
         let mut enc = Encoder::new(&mut out, self.p.quality);
+        // Optimized tables are valid JPEG (verified with macOS ImageIO,
+        // pdfium and jpeg-decoder) and save 20–45 % at low qualities.
+        // zune-jpeg mis-decodes them, which is why mrc-io uses jpeg-decoder.
         enc.set_optimized_huffman_tables(true);
         enc.set_sampling_factor(match self.p.subsampling {
             Subsampling::S444 => SamplingFactor::R_4_4_4,

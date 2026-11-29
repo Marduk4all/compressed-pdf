@@ -55,10 +55,38 @@ pub struct Component {
     pub class: ComponentClass,
 }
 
-/// Components of one page. (Run-length labels are added in M2.)
+/// A horizontal run of ink pixels `[x0, x1)` in row `y`, owned by a component.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Run {
+    pub y: u32,
+    pub x0: u32,
+    pub x1: u32,
+    /// Index into `ComponentSet::components`.
+    pub label: u32,
+}
+
+/// Components of one page plus their run-length pixels (rows ascending).
+/// Runs replace a full label image (saves ~35 MB at A4/300 dpi).
 #[derive(Clone, Debug, Default)]
 pub struct ComponentSet {
     pub components: Vec<Component>,
+    pub runs: Vec<Run>,
+}
+
+impl ComponentSet {
+    /// Paints all components for which `keep(component)` is true.
+    pub fn render(&self, size: crate::Size, mut keep: impl FnMut(&Component) -> bool) -> Bitmap {
+        let flags: Vec<bool> = self.components.iter().map(&mut keep).collect();
+        let mut out = Bitmap::new(size);
+        for r in &self.runs {
+            if flags[r.label as usize] {
+                for x in r.x0..r.x1 {
+                    out.set(x, r.y, true);
+                }
+            }
+        }
+        out
+    }
 }
 
 /// What a page turned out to be; drives the special cases.

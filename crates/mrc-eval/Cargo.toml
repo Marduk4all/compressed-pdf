@@ -1,0 +1,24 @@
+[package]
+name = "mrc-eval"
+description = "Evaluation harness: reconstruction, quality metrics, A/B reports, regression checks."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mrc-core.workspace = true
+mrc-codecs.workspace = true
+mrc-io.workspace = true
+mrc-pdf.workspace = true
+mrc-engine.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+rayon.workspace = true
+
+[[bin]]
+name = "mrc-eval"
+path = "src/main.rs"
+
+[lints]
+workspace = true

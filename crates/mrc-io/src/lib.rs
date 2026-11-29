@@ -1,9 +1,10 @@
-//! Raster input: PNG, JPEG, TIFF (multi-page).
+//! Raster input: PNG, JPEG, TIFF (multi-page) and image PDFs.
 //!
 //! Every format implements [`mrc_core::page::PageSource`] and decodes pages
 //! lazily. Alpha is composited onto white, 16-bit is reduced to 8-bit.
 
 mod jpeg;
+mod pdf_in;
 mod png_in;
 mod tiff_in;
 
@@ -43,9 +44,15 @@ pub fn open(path: &Path, default_dpi: f32) -> Result<Box<dyn PageSource>, InputE
         Some(Format::Png) => Ok(Box::new(png_in::PngSource::new(data, default_dpi)?)),
         Some(Format::Jpeg) => Ok(Box::new(jpeg::JpegSource::new(data, default_dpi)?)),
         Some(Format::Tiff) => Ok(Box::new(tiff_in::TiffSource::new(data, default_dpi)?)),
-        Some(Format::Pdf) => Err(InputError::Unsupported("image PDFs are supported from milestone M2".into())),
+        Some(Format::Pdf) => Ok(Box::new(pdf_in::PdfSource::new(data, default_dpi)?)),
         None => Err(InputError::Unsupported(format!("unknown file type: {}", path.display()))),
     }
+}
+
+/// Decodes a JPEG stream (used by the evaluation harness).
+pub fn decode_jpeg(data: &[u8]) -> Result<mrc_core::PageImage, InputError> {
+    use mrc_core::page::PageSource;
+    Ok(jpeg::JpegSource::new(data.to_vec(), 300.0)?.page(0)?.image)
 }
 
 /// Picks the given DPI if plausible, else the default (and flags it).

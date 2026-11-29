@@ -122,7 +122,14 @@ impl Pipeline {
                 if ctx.debug.enabled() {
                     ctx.debug.image("background", "background", DebugImage::Page(&bg));
                 }
-                match flat_color(&bg, cfg.background.flat_threshold, cfg.background.flat_fraction) {
+                // Never flatten a page with photo/graphics regions: small images
+                // would vanish within the tolerated fraction.
+                let flat = if analysis.image_regions.is_empty() {
+                    flat_color(&bg, cfg.background.flat_threshold, cfg.background.flat_fraction)
+                } else {
+                    None
+                };
+                match flat {
                     Some(color) => layers.push(PageLayer::Fill { rect, color }),
                     None => {
                         let enc = st("image_encoder", self.bg_encoder.encode(&bg, ImageRole::Background, &mut ctx))?;
@@ -146,8 +153,18 @@ impl Pipeline {
                             stats.mask_bytes = mask.data.len();
                             layers.push(PageLayer::MaskedImage { rect, image, mask });
                         }
-                        Foreground::Stencils(list) => {
-                            for (m, color) in list {
+                        Foreground::Layers { stencils, image } => {
+                            if let Some((fg, m)) = image {
+                                if ctx.debug.enabled() {
+                                    ctx.debug.image("foreground", "residual", DebugImage::Page(&fg));
+                                }
+                                let image = st("image_encoder", self.fg_encoder.encode(&fg, ImageRole::Foreground, &mut ctx))?;
+                                let mask = st("mask_encoder", self.mask_encoder.encode(&m, &mut ctx))?;
+                                stats.foreground_bytes += image.data.len();
+                                stats.mask_bytes += mask.data.len();
+                                layers.push(PageLayer::MaskedImage { rect, image, mask });
+                            }
+                            for (m, color) in stencils {
                                 let mask = st("mask_encoder", self.mask_encoder.encode(&m, &mut ctx))?;
                                 stats.mask_bytes += mask.data.len();
                                 layers.push(PageLayer::Stencil { rect, mask, color });

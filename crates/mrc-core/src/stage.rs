@@ -74,8 +74,13 @@ pub trait MaskRefiner: Stage {
 pub enum Foreground {
     /// Low-resolution color image used together with the full mask.
     Image(PageImage),
-    /// Mask split per color: (sub-mask, color).
-    Stencils(Vec<(Bitmap, [u8; 3])>),
+    /// Ink drawn as single-color stencils (sub-mask, color), plus an optional
+    /// low-resolution color image for ink that fits no stencil color,
+    /// together with that ink's mask.
+    Layers {
+        stencils: Vec<(Bitmap, [u8; 3])>,
+        image: Option<(PageImage, Bitmap)>,
+    },
 }
 
 /// Builds the foreground (ink colors) bound to the mask.

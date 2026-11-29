@@ -20,7 +20,7 @@ toml = "1.2"
 thiserror = "2.0"
 miniz_oxide = "0.9"
 jpeg-encoder = "0.7"
-zune-jpeg = "0.4"
+jpeg-decoder = { version = "0.3", default-features = false }
 png = "0.18"
 tiff = "0.11"
 rayon = "1.12"

@@ -17,10 +17,11 @@ mrc-cli ──┐
 | `mrc-core` | `Image8`, `Bitmap`, page model (`PageInput`, `PageAnalysis`, `MrcPage`, `PageLayer`), stage traits (`stage.rs`), `Config`, `Registry`, `Pipeline::run_page`, deterministic ops (resample, dilate, push-pull). No I/O. |
 | `mrc-segment` | Prefilter, binarizer, component extraction, classifier, foreground builder, inpainter. |
 | `mrc-codecs` | Mask encoders (`ccitt-g4` default, `flate`) and image encoders (`jpeg`, `flate`); G4 decoder for tests/input. JBIG2 in M5. |
-| `mrc-io` | PNG/JPEG/TIFF readers implementing `PageSource`. |
+| `mrc-io` | PNG/JPEG/TIFF readers and image-PDF reader (lopdf; DCT, Flate+predictors, CCITT G4) implementing `PageSource`. |
 | `mrc-pdf` | Streaming PDF writer (object streams, xref stream). |
 | `mrc-engine` | Registers all stages, built-in profiles (`profiles/*.toml`), `compress_file`, `compressed_path`, debug directory sink. |
 | `mrc-cli` | `mrc compress`, `mrc dump-config`, `mrc list-stages`. |
+| `mrc-eval` | Reconstruction of output pages, PSNR/SSIM (text vs. other blocks), `mrc-eval run / ab / check`. |
 
 ## Data flow of one page
 
@@ -39,6 +40,15 @@ Pages run in parallel (rayon, chunks of `threads` pages), results are written in
 1. New file in the crate of that stage (e.g. `crates/mrc-segment/src/binarize/sauvola.rs`), implement the trait from `mrc-core/src/stage.rs`, own `Params` struct with defaults.
 2. One line in that crate's `register()`.
 3. Select it in a config: `[binarizer] name = "sauvola"`.
+
+## Evaluating a change
+
+```bash
+mrc-eval run corpus/private -p standard -o results/base
+mrc-eval run corpus/private -c my.toml -o results/new --save-images
+mrc-eval ab results/base results/new
+mrc-eval check results/base results/new   # exit 1 on regression
+```
 
 ## Debugging
 

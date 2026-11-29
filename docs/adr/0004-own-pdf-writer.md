@@ -1,5 +1,7 @@
 # ADR-0004: Own PDF writer, lopdf only for reading/tests
 
+Update (M2): the image-PDF reader lives in `mrc-io` (next to the other input formats and their decoders), built on lopdf.
+
 Status: accepted (M1)
 
 ## Decision

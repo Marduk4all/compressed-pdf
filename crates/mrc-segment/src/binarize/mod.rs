@@ -83,3 +83,5 @@ impl Binarizer for Otsu {
         Ok(out)
     }
 }
+
+pub mod local;

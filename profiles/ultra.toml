@@ -6,9 +6,15 @@ profile = "ultra"
 [binarizer]
 name = "otsu"
 
+[components]
+name = "runs"
+
+[classifier]
+name = "rules"
+
 [foreground]
-name = "lowres_image"
-params = { scale = 0.125 }
+name = "palette_stencil"
+params = { max_colors = 3, residual_scale = 0.125 }
 
 [background]
 scale = 0.2

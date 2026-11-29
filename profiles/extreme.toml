@@ -10,9 +10,15 @@ max_mask_dpi = 200.0
 [binarizer]
 name = "otsu"
 
+[components]
+name = "runs"
+
+[classifier]
+name = "rules"
+
 [foreground]
-name = "lowres_image"
-params = { scale = 0.2 }
+name = "palette_stencil"
+params = { max_colors = 3, residual_scale = 0.2 }
 
 [background]
 scale = 0.25

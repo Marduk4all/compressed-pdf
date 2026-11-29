@@ -8,8 +8,16 @@ license.workspace = true
 [dependencies]
 mrc-core.workspace = true
 png.workspace = true
-zune-jpeg.workspace = true
+jpeg-decoder.workspace = true
 tiff.workspace = true
+lopdf.workspace = true
+miniz_oxide.workspace = true
+mrc-codecs.workspace = true
+
+
+[dev-dependencies]
+mrc-pdf.workspace = true
+jpeg-encoder.workspace = true
 
 [lints]
 workspace = true

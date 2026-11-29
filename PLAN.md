@@ -1,6 +1,6 @@
 # PLAN – MRC-PDF-Kompressor in Rust
 
-Stand: 2026-11-29 · Status: **M1 und M3 (G4) umgesetzt; M2 als Nächstes** · Grundlage: `prompt-mrc-compressor-rust.md`
+Stand: 2026-11-29 · Status: **M1, M2 und M3 umgesetzt; als Nächstes M4 (GUI) oder M5 (JBIG2)** · Grundlage: `prompt-mrc-compressor-rust.md`
 
 Dieser Plan ist das Ergebnis der Planungsphase. Es gibt noch keinen Produktivcode. Alle Rückfragen in Abschnitt 1 sind **mit dem vorgeschlagenen Default entschieden** (Freigabe vom 2026-11-29).
 

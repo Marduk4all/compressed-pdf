@@ -92,6 +92,11 @@ impl Engine {
         self.pipeline.config()
     }
 
+    /// The page pipeline (used by the evaluation harness).
+    pub fn pipeline(&self) -> &Pipeline {
+        &self.pipeline
+    }
+
     /// Compresses `input` into `output`. Failing pages are skipped and
     /// reported; the file fails only if no page succeeds.
     pub fn compress_file(
