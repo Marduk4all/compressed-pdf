@@ -8,11 +8,14 @@ use compressed_pdf_core::{CancelToken, Config};
 use compressed_pdf_engine::{Engine, ProgressEvent, compressed_path};
 use eframe::egui::{self, RichText, Stroke};
 
+use crate::header;
 use crate::i18n::{Lang, profile_label};
 use crate::settings::{self, Dialog};
 use crate::theme::{self, section};
 
 pub const APP_NAME: &str = "Compressed PDF";
+/// Programmversion aus Cargo.toml, in Kopfzeile und Fenstertitel.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Fenstertitel: Programmname plus Verfahren, damit sofort erkennbar ist, dass
 /// nicht nur die Auflösung reduziert wird.
 pub const WINDOW_TITLE: &str = "Compressed PDF – Smart MRC Compression";
@@ -59,8 +62,9 @@ pub struct App {
     notice: Option<String>,
     /// Flaggen der Sprachumschaltung (beim ersten Frame geladen).
     flags: Option<[egui::TextureHandle; 2]>,
-    /// Programm-Icon für die Kopfzeile (beim ersten Frame geladen).
-    logo: Option<egui::TextureHandle>,
+    /// Programm-Icon für die Kopfzeile, exakt für die Pixeldichte (Wert 0)
+    /// verkleinert; bei anderer Pixeldichte neu erzeugt.
+    logo: Option<(f32, egui::TextureHandle)>,
 }
 
 fn supported(p: &Path) -> bool {
@@ -584,15 +588,37 @@ impl eframe::App for App {
         let l = self.lang;
         egui::Panel::top("top").show(ui, |ui| {
             ui.horizontal(|ui| {
-                let logo = self.logo.get_or_insert_with(|| {
-                    let img = eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/icon-256.png"))
-                        .map(|d| egui::ColorImage::from_rgba_unmultiplied([d.width as usize, d.height as usize], &d.rgba))
-                        .unwrap_or_else(|_| egui::ColorImage::new([1, 1], vec![egui::Color32::TRANSPARENT]));
-                    ui.ctx().load_texture("app-icon", img, egui::TextureOptions::LINEAR)
-                });
-                ui.add(egui::Image::new(&*logo).fit_to_exact_size(egui::vec2(30.0, 30.0)));
-                ui.label(RichText::new(APP_NAME).heading().strong().color(theme::ACCENT));
-                ui.label(RichText::new(l.t("Intelligente MRC-Kompression", "Smart MRC compression")).strong().color(theme::ACCENT2))
+                // Kopfzeile nach FRAMEWORK.md §6: Icon 56 pt, fetter Titel 28 pt mit
+                // Version daneben, Untertitel in eigener Zeile darunter.
+                // Das 1024-px-Original wird einmal exakt auf die Bildschirmpixel
+                // verkleinert und 1:1 mit „nächstes Pixel“ angezeigt – weder
+                // GPU-Skalierung noch Mipmaps; linear gefiltert verwischte eine
+                // Bruchteil-Position das Icon.
+                const ICON_PT: f32 = 56.0;
+                let ppp = ui.ctx().pixels_per_point();
+                if self.logo.as_ref().is_none_or(|(p, _)| *p != ppp) {
+                    let px = (ICON_PT * ppp).round().max(1.0) as usize;
+                    let img = header::icon_image(px);
+                    self.logo = Some((ppp, ui.ctx().load_texture("app-icon", img, egui::TextureOptions::NEAREST)));
+                }
+                if let Some((_, tex)) = self.logo.as_ref() {
+                    ui.add(egui::Image::new(tex).fit_to_exact_size(tex.size_vec2() / ppp));
+                }
+                ui.add_space(4.0);
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    ui.horizontal(|ui| {
+                        header::bold_text(ui, APP_NAME, 28.0, theme::ACCENT);
+                        // Programmversion, klein neben dem Namen
+                        ui.label(RichText::new(format!("v{VERSION}")).small().weak())
+                            .on_hover_text(l.t("Programmversion", "Program version"));
+                    });
+                    ui.label(
+                        RichText::new(l.t("Intelligente MRC-Kompression", "Smart MRC compression"))
+                            .size(15.0)
+                            .strong()
+                            .color(theme::ACCENT2),
+                    )
                     .on_hover_text(l.t(
                         "MRC (Mixed Raster Content, ITU-T T.44): Jede Seite wird analysiert und in Ebenen zerlegt – \
                          scharfe Textmaske in voller Auflösung (verlustfrei, JBIG2/CCITT G4), Textfarben und ein \
@@ -603,6 +629,7 @@ impl eframe::App for App {
                          background with images (JPEG, reduced resolution). Text stays sharp while the file \
                          becomes many times smaller.",
                     ));
+                });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let flags = self.flags.get_or_insert_with(|| {
                         let opts = egui::TextureOptions::LINEAR;
