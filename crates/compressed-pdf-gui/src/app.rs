@@ -302,7 +302,8 @@ impl App {
     fn ui_settings(&mut self, ui: &mut egui::Ui) {
         let l = self.lang;
         ui.horizontal(|ui| {
-            ui.label(l.t("Profil", "Profile"));
+            // Beschriftung als Screenreader-Name der Auswahl (labelled_by)
+            let label = ui.label(l.t("Profil", "Profile"));
             let current = self.config.profile.clone().unwrap_or_default();
             let mut chosen = current.clone();
             egui::ComboBox::from_id_salt("main_profile")
@@ -312,7 +313,9 @@ impl App {
                     for p in compressed_pdf_engine::PROFILES {
                         ui.selectable_value(&mut chosen, p.to_string(), profile_label(l, p));
                     }
-                });
+                })
+                .response
+                .labelled_by(label.id);
             if chosen != current
                 && let Ok(c) = compressed_pdf_engine::profile(&chosen)
             {

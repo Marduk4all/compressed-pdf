@@ -116,7 +116,7 @@ impl Dialog {
             .vscroll(true)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(l.t("Profil", "Profile"));
+                    let label = ui.label(l.t("Profil", "Profile"));
                     let before = self.profile.clone();
                     egui::ComboBox::from_id_salt("profile")
                         .selected_text(&self.profile)
@@ -124,7 +124,9 @@ impl Dialog {
                             for p in compressed_pdf_engine::PROFILES {
                                 ui.selectable_value(&mut self.profile, p.to_string(), *p);
                             }
-                        });
+                        })
+                        .response
+                        .labelled_by(label.id);
                     if (self.profile != before
                         || ui
                             .button(l.t("Profil neu laden", "Reload profile"))
@@ -260,14 +262,16 @@ fn edit_tree(
                     .unwrap_or_default();
                 if let Some(Value::String(name)) = o.get_mut("name") {
                     ui.horizontal(|ui| {
-                        ui.label("name");
+                        let label = ui.label("name");
                         egui::ComboBox::from_id_salt(format!("{path}/name"))
                             .selected_text(name.as_str())
                             .show_ui(ui, |ui| {
                                 for n in &names {
                                     ui.selectable_value(name, n.to_string(), *n);
                                 }
-                            });
+                            })
+                            .response
+                            .labelled_by(label.id);
                     });
                 }
                 if let Some((_, text)) = params.iter_mut().find(|(p, _)| p == path) {
