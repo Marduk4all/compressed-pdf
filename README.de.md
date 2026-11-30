@@ -75,7 +75,7 @@ Bei **gleicher Dateigröße** wie Compressed PDF schafft das Standardverfahren n
 
 ## Schnellstart
 
-1. [Herunterladen](https://github.com/Marduk4all/compressed-pdf/releases/latest) und entpacken. Unter macOS **Compressed PDF.app** in den Programme-Ordner ziehen und einmal per Rechtsklick → Öffnen starten.
+1. [Herunterladen](https://github.com/Marduk4all/compressed-pdf/releases/latest) und entpacken. Unter macOS **Compressed PDF.app** in den Programme-Ordner ziehen und einmal freigeben, siehe [macOS: erster Start](#macos-erster-start).
 2. PDFs, Bilder oder Ordner ins Fenster (oder auf das Programm-Icon) ziehen oder **Dateien laden …** wählen.
 3. Fertig: Aus `brief.pdf` wird `brief-compressed.pdf` im selben Ordner.
 
@@ -86,6 +86,18 @@ Bei **gleicher Dateigröße** wie Compressed PDF schafft das Standardverfahren n
 | Windows 11 auf ARM | `-windows-arm64.zip` |
 | Linux-Desktop | `-linux-x64.tar.gz` |
 | Linux-Server / Docker, nur Kommandozeile | `-linux-x64-cli-only.tar.gz` |
+
+### macOS: erster Start
+
+Die Programme sind nicht von Apple notarisiert (keine kostenpflichtige Entwicklersignatur), deshalb blockiert macOS sie beim ersten Start. Gib die App einmal frei, auf einem der beiden Wege:
+
+- **Systemeinstellungen** (ab macOS 15): App öffnen und die Warnung mit *Fertig* schließen. Dann *Systemeinstellungen → Datenschutz & Sicherheit* öffnen, neben dem Hinweis zu Compressed PDF auf *Dennoch öffnen* klicken und mit Passwort oder Touch ID bestätigen. Bis macOS 14: Rechtsklick auf die App → *Öffnen* → *Öffnen*.
+- **Terminal:** Quarantäne-Markierung entfernen:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"
+xattr -d com.apple.quarantine ./compressed-pdf      # Kommandozeile, im entpackten Ordner
+```
 
 ### Kommandozeile
 
@@ -117,6 +129,8 @@ Details, Parameter und Messwerte: [ALGORITHMS.md](ALGORITHMS.md) · Aufbau: [ARC
 **Ist das Ergebnis durchsuchbar?** Ja, wenn das Eingabe-PDF schon eine Textschicht hat (OCR aus Scanner oder Scan-Software): Sie wird unsichtbar übernommen, Text lässt sich in jedem PDF-Programm suchen und kopieren. Eine eigene Texterkennung hat Compressed PDF nicht; JPEG-, PNG- und TIFF-Eingaben bleiben daher reine Bilder.
 
 **Welche PDFs lassen sich komprimieren?** Gescannte PDFs, bei denen jede Seite ein Bild ist. Bereits MRC-komprimierte PDFs oder PDFs mit Vektortext werden gemeldet und übersprungen.
+
+**macOS lässt die App nicht öffnen?** Sie ist nicht von Apple notarisiert. Einmal unter Systemeinstellungen → Datenschutz & Sicherheit → *Dennoch öffnen* freigeben oder `xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"` ausführen. Details: [macOS: erster Start](#macos-erster-start).
 
 **Läuft es offline?** Ja, vollständig. Kein Konto, kein Upload, keine Telemetrie.
 

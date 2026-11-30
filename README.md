@@ -75,7 +75,7 @@ At the **same file size** as Compressed PDF, the standard method only manages 15
 
 ## Quick start
 
-1. [Download](https://github.com/Marduk4all/compressed-pdf/releases/latest) the archive for your system and unpack it. On macOS, move **Compressed PDF.app** to Applications and open it once with right-click → Open.
+1. [Download](https://github.com/Marduk4all/compressed-pdf/releases/latest) the archive for your system and unpack it. On macOS, move **Compressed PDF.app** to Applications and allow it once, see [macOS: first start](#macos-first-start).
 2. Drag PDFs, images or folders onto the window (or onto the app icon), or click **Load files …**.
 3. Done: `letter.pdf` becomes `letter-compressed.pdf` in the same folder.
 
@@ -86,6 +86,18 @@ At the **same file size** as Compressed PDF, the standard method only manages 15
 | Windows 11 on ARM | `-windows-arm64.zip` |
 | Linux desktop | `-linux-x64.tar.gz` |
 | Linux server / Docker, command line only | `-linux-x64-cli-only.tar.gz` |
+
+### macOS: first start
+
+The apps are not notarized by Apple (no paid developer signature), so macOS blocks them the first time. Allow the app once, either way:
+
+- **System Settings** (macOS 15 and later): open the app and close the warning with *Done*. Then go to *System Settings → Privacy & Security*, click *Open Anyway* next to the message about Compressed PDF and confirm with your password or Touch ID. On macOS 14 and earlier: right-click the app → *Open* → *Open*.
+- **Terminal:** remove the quarantine flag:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"
+xattr -d com.apple.quarantine ./compressed-pdf      # command-line tool, in the unpacked folder
+```
 
 ### Command line
 
@@ -117,6 +129,8 @@ Details, parameters and measurements: [ALGORITHMS.md](ALGORITHMS.md) · architec
 **Is the result searchable?** Yes, if the input PDF already has a text layer (OCR from your scanner or scan software): it is carried over invisibly, so you can search and copy text in any PDF viewer. Compressed PDF has no OCR of its own, so JPEG, PNG and TIFF inputs stay image-only.
 
 **Which PDFs can be compressed?** Scanned PDFs where each page is an image. PDFs that are already MRC-compressed or contain vector text are reported and skipped.
+
+**macOS says the app can't be opened?** It is not notarized by Apple. Allow it once in System Settings → Privacy & Security → *Open Anyway*, or run `xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"`. Details: [macOS: first start](#macos-first-start).
 
 **Does it run offline?** Yes, completely. No account, no upload, no telemetry.
 

@@ -6,11 +6,35 @@
 
 Download the archive for your system from the [releases page](https://github.com/Marduk4all/compressed-pdf/releases/latest) and unpack it.
 
-- **macOS:** move **Compressed PDF.app** to Applications. The app is not notarized by Apple, so open it the first time with right-click → **Open** → **Open**.
+- **macOS:** move **Compressed PDF.app** to Applications. The first time, macOS blocks it because it is not notarized – see [macOS: allow the app on first start](#macos-allow-the-app-on-first-start).
 - **Windows:** start `compressed-pdf-gui.exe`. If SmartScreen warns, choose **More info → Run anyway**.
 - **Linux:** run `compressed-pdf-gui`, or `scripts/linux-desktop.sh` from the source to get a start-menu entry with icon.
 
 The command line tool `compressed-pdf` is included in every archive.
+
+### macOS: allow the app on first start
+
+Compressed PDF is free and built automatically on GitHub from the public source code. The programs carry no paid Apple Developer ID signature and are not notarized by Apple. That is why macOS blocks them the first time with a message like *“Apple could not verify ‘Compressed PDF’ is free of malware”* and puts a quarantine flag on everything downloaded from the internet. You only need to allow it once; after that the app starts normally. You can check the download against `SHA256SUMS.txt` first.
+
+**Way 1 – System Settings (no Terminal):**
+
+1. Move `Compressed PDF.app` to Applications and double-click it. Close the warning with **Done** (not *Move to Trash*).
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Next to *“Compressed PDF” was blocked …* click **Open Anyway**, and confirm with your password or Touch ID.
+4. In the next dialog click **Open Anyway** again. From now on the app starts with a double-click.
+
+On macOS 14 Sonoma and earlier it is quicker: Control-click (right-click) the app → **Open** → **Open**.
+
+**Way 2 – Terminal:** remove the quarantine flag.
+
+```bash
+# App in the Applications folder
+xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"
+# Command-line tool, in the unpacked folder
+xattr -d com.apple.quarantine ./compressed-pdf
+```
+
+Tip: type `xattr -dr com.apple.quarantine ` (with a space at the end) and drag the app from the Finder into the Terminal window – the path is inserted for you. `xattr -l "/Applications/Compressed PDF.app"` shows whether the flag is gone.
 
 ## Desktop app
 

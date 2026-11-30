@@ -321,3 +321,4 @@ footer { text-align: center; }
 .layers .card { border-top: 4px solid var(--accent); }
 .layers .card:nth-child(2) { border-top-color: var(--accent2); }
 .layers .card:nth-child(3) { border-top-color: var(--gold); }
+.faq details pre { margin: 10px 0 0; }

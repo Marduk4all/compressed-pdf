@@ -6,11 +6,35 @@
 
 Lade das Archiv für dein System von der [Release-Seite](https://github.com/Marduk4all/compressed-pdf/releases/latest) und entpacke es.
 
-- **macOS:** **Compressed PDF.app** in den Programme-Ordner ziehen. Das Programm ist nicht von Apple notarisiert; öffne es deshalb beim ersten Mal per Rechtsklick → **Öffnen** → **Öffnen**.
+- **macOS:** **Compressed PDF.app** in den Programme-Ordner ziehen. Beim ersten Start blockiert macOS es, weil es nicht notarisiert ist – siehe [macOS: App beim ersten Start freigeben](#macos-app-beim-ersten-start-freigeben).
 - **Windows:** `compressed-pdf-gui.exe` starten. Warnt SmartScreen, **Weitere Informationen → Trotzdem ausführen** wählen.
 - **Linux:** `compressed-pdf-gui` starten oder aus dem Quellcode `scripts/linux-desktop.sh` ausführen, um einen Startmenü-Eintrag mit Icon zu erhalten.
 
 Das Kommandozeilenwerkzeug `compressed-pdf` liegt jedem Archiv bei.
+
+### macOS: App beim ersten Start freigeben
+
+Compressed PDF ist kostenlos und wird auf GitHub automatisch aus dem öffentlichen Quellcode gebaut. Die Programme haben keine kostenpflichtige Apple-Entwicklersignatur (Developer ID) und sind nicht von Apple notarisiert. Deshalb blockiert macOS sie beim ersten Start mit einer Meldung wie *„Apple konnte nicht überprüfen, ob „Compressed PDF“ frei von Schadsoftware ist“* und markiert alles, was aus dem Internet geladen wurde, mit einer Quarantäne-Markierung. Freigeben musst du die App nur einmal, danach startet sie normal. Den Download kannst du vorher mit `SHA256SUMS.txt` prüfen.
+
+**Weg 1 – Systemeinstellungen (ohne Terminal):**
+
+1. `Compressed PDF.app` in den Ordner Programme ziehen und per Doppelklick starten. Die Warnung mit **Fertig** schließen (nicht *In den Papierkorb legen*).
+2. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen und nach unten zu **Sicherheit** scrollen.
+3. Neben *„Compressed PDF“ wurde blockiert …* auf **Dennoch öffnen** klicken und mit Passwort oder Touch ID bestätigen.
+4. Im nächsten Dialog noch einmal **Dennoch öffnen** wählen. Ab jetzt startet die App per Doppelklick.
+
+Bis macOS 14 Sonoma geht es schneller: Die App mit gedrückter ctrl-Taste anklicken (Rechtsklick) → **Öffnen** → **Öffnen**.
+
+**Weg 2 – Terminal:** Quarantäne-Markierung entfernen.
+
+```bash
+# App im Ordner Programme
+xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"
+# Kommandozeilenprogramm, im entpackten Ordner
+xattr -d com.apple.quarantine ./compressed-pdf
+```
+
+Tipp: `xattr -dr com.apple.quarantine ` (mit Leerzeichen am Ende) eintippen und die App aus dem Finder ins Terminalfenster ziehen – der Pfad wird eingesetzt. `xattr -l "/Applications/Compressed PDF.app"` zeigt, ob die Markierung weg ist.
 
 ## Programmoberfläche
 
