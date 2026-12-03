@@ -860,7 +860,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "compressed-pdf-core",
@@ -873,7 +873,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-codecs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "compressed-pdf-core",
  "fax 0.3.0",
@@ -887,7 +887,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -897,7 +897,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-engine"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "compressed-pdf-codecs",
  "compressed-pdf-core",
@@ -918,7 +918,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-eval"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "compressed-pdf-codecs",
@@ -934,7 +934,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-gui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "compressed-pdf-core",
  "compressed-pdf-engine",
@@ -950,7 +950,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-io"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "compressed-pdf-codecs",
  "compressed-pdf-core",
@@ -965,7 +965,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-pdf"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "compressed-pdf-core",
  "lopdf",
@@ -976,7 +976,7 @@ dependencies = [
 
 [[package]]
 name = "compressed-pdf-segment"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "compressed-pdf-core",
  "serde",
