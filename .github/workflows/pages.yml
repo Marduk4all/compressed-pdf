@@ -36,7 +36,7 @@ jobs:
           touch _site/.nojekyll
           # Stylesheet mit Version verlinken (Safari-Cache), wie bei Leveled Audio / Ducked Audio.
           v=${GITHUB_SHA::7}
-          sed -i "s#href=\"style.css\"#href=\"style.css?v=$v\"#; s#href=\"../style.css\"#href=\"../style.css?v=$v\"#" _site/index.html _site/de/index.html
+          sed -i "s#href=\"style.css\"#href=\"style.css?v=$v\"#; s#href=\"../style.css\"#href=\"../style.css?v=$v\"#; s#src=\"app.js\"#src=\"app.js?v=$v\"#; s#src=\"../app.js\"#src=\"../app.js?v=$v\"#" _site/index.html _site/de/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+  (function () {
+    var q = /[?&]lang=(en|de)/.exec(location.search), saved = q && q[1];
+    try { if (saved) localStorage.setItem('lang', saved); else saved = localStorage.getItem('lang'); } catch (e) {}
+    var first = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+    if ((saved || first).slice(0, 2).toLowerCase() === 'de') location.replace('de/' + location.hash);
+  })();
+  </script>
   <title>Compressed PDF – smart MRC compression for scanned documents, free and offline</title>
   <meta name="description" content="Free, open-source app that makes scanned PDFs 10–50× smaller with MRC layer compression: sharp lossless text, kept colors, stamps and photos. Offline for macOS, Windows, Linux.">
   <meta name="keywords" content="compress PDF, reduce PDF size, scanned PDF, MRC compression, mixed raster content, JBIG2, CCITT G4, document compression, shrink scan, offline PDF compressor, open source">
@@ -85,181 +93,174 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="hero">
+<header class="top">
   <div class="wrap">
+    <a class="brand" href="./"><img src="images/icon-256.png" alt="" width="72" height="72"><span>Compressed PDF <small><span class="dash">– </span>Smart MRC compression</small></span></a>
     <nav aria-label="Main">
-      <a class="brand" href="./"><img src="images/icon-256.png" alt="" width="72" height="72"> Compressed PDF</a>
-      <div class="links">
-        <a href="#difference">Comparison</a>
-        <a href="#features">Features</a>
-        <a href="#start">Get started</a>
-        <a href="#faq">FAQ</a>
-        <div class="more">
-          <button type="button" aria-expanded="false" aria-controls="more-menu">More projects <span aria-hidden="true">▾</span></button>
-          <ul id="more-menu" class="more-menu" aria-label="Projects by the same author">
-            <li><a href="https://marduk4all.github.io/leveled-audio/" hreflang="en"><img src="https://marduk4all.github.io/leveled-audio/images/icon-256.png" alt="" width="36" height="36" loading="lazy"><span><strong>Leveled Audio</strong><small>Even out speakers, reduce noise, hit your loudness target</small></span></a></li>
-            <li><a href="https://marduk4all.github.io/ducked-audio/" hreflang="en"><img src="https://marduk4all.github.io/ducked-audio/images/icon-256.png" alt="" width="36" height="36" loading="lazy"><span><strong>Ducked Audio</strong><small>Duck music under voice-over automatically</small></span></a></li>
-            <li><span class="current" aria-current="page"><img src="images/icon-256.png" alt="" width="36" height="36" loading="lazy"><span><strong>Compressed PDF</strong><small>Shrink scanned PDFs, keep text sharp</small></span><em>this page</em></span></li>
-            <li><a href="https://marduk4all.github.io/compressed-jpg/" hreflang="en"><img src="https://marduk4all.github.io/compressed-jpg/images/icon-256.png" alt="" width="36" height="36" loading="lazy"><span><strong>Compressed JPG</strong><small>Smaller photos without visible loss</small></span></a></li>
-            <li class="all"><a href="https://github.com/Marduk4all?tab=repositories">All projects on GitHub →</a></li>
-          </ul>
-        </div>
-        <a href="https://github.com/Marduk4all/compressed-pdf">GitHub</a>
-        <a href="de/" hreflang="de" lang="de">Deutsch</a>
-      </div>
-    </nav>
-    <div class="hero-grid">
-      <div>
-        <h1>Scans 10–50× smaller. Text stays sharp.</h1>
-        <p class="lead">Compressed PDF splits every scanned page into layers: a lossless text layer at full resolution, the text colors, and a lightweight background with paper and photos. The result looks like your scan, at a fraction of the size. A whole batch at a time, on your own computer, free.</p>
-        <p class="alt">Smart MRC compression – not just a lower resolution.</p>
-        <ul class="chips" aria-label="Made for">
-          <li>Letters</li><li>Invoices</li><li>Contracts</li><li>Forms</li><li>Archives</li>
+      <a href="#ebenen">How it works</a>
+      <a href="#start">Download</a>
+      <a href="#faq">FAQ</a>
+      <details class="more">
+        <summary>More projects</summary>
+        <ul>
+          <li><a href="https://marduk4all.github.io/leveled-audio/"><strong>Leveled Audio</strong><small>Even out speakers, hit your loudness target</small></a></li>
+          <li><a href="https://marduk4all.github.io/ducked-audio/"><strong>Ducked Audio</strong><small>Duck music under voice-over</small></a></li>
+          <li><span aria-current="page"><strong>Compressed PDF</strong><small>this page</small></span></li>
+          <li><a href="https://marduk4all.github.io/compressed-jpg/"><strong>Compressed JPG</strong><small>Smaller photos without visible loss</small></a></li>
+          <li><a href="https://github.com/Marduk4all?tab=repositories">All projects on GitHub →</a></li>
         </ul>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/Marduk4all/compressed-pdf/releases/latest">Download for free</a>
-          <a class="button ghost" href="https://github.com/Marduk4all/compressed-pdf">View on GitHub</a>
-        </div>
-        <p class="small">macOS (Apple Silicon &amp; Intel) · Windows (x64 &amp; ARM) · Linux · open source (MIT / Apache-2.0) · no account, no upload</p>
-      </div>
-      <div class="hero-shot">
-        <img src="images/gui-result-en.png" width="1360" height="1400"
-             alt="The Compressed PDF desktop app: drop zone, profile selection and a list of compressed files with sizes before and after">
-      </div>
-    </div>
+      </details>
+      <a href="https://github.com/Marduk4all/compressed-pdf">GitHub</a>
+      <a href="de/?lang=de" hreflang="de" lang="de">Deutsch</a>
+    </nav>
   </div>
-  <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50 C 240 10 480 80 720 44 S 1200 10 1440 40 L1440 80 L0 80 Z"/></svg>
 </header>
 
-<main id="main" class="wrap">
+<main id="main">
 
-  <section id="difference" aria-labelledby="h-diff">
-    <h2 id="h-diff">Same file size. Different league.</h2>
-    <p class="intro">A scanned A4 letter (300 dpi, color, 2.1 MB) compressed to about 46 KB – once the usual way (lower the resolution, save as JPEG) and once with Compressed PDF. Crops at 1:1.</p>
-    <figure class="comparison-shot">
-      <img src="images/comparison-en.png" width="2088" height="2022" loading="lazy"
-           alt="Three columns: original scan, standard method at 150 dpi with JPEG quality 7 (blurry text with block artifacts, smeared table and stamp) and Compressed PDF (sharp text, clean table, clear photo and red stamp)">
-    </figure>
-    <div class="stats">
-      <div class="stat"><strong>46×</strong><span>smaller than the 2.1 MB scan (47 KB)</span></div>
-      <div class="stat"><strong>2.9×</strong><span>smaller than the usual “150 dpi, JPEG 60” setting (134 KB)</span></div>
-      <div class="stat"><strong>0.89</strong><span>text similarity to the scan (SSIM), vs. 0.76 for JPEG at the same size</span></div>
+<!-- Kopf: Gewicht links, Prüftisch rechts -->
+<section class="intro" aria-labelledby="h1">
+  <div class="claim">
+    <h1 id="h1">
+      <span class="from">2.1&#8239;MB<span class="vh"> become </span></span>
+      <span class="to">47&#8239;KB</span>
+    </h1>
+    <p class="say">This is not just a lower resolution. Smart algorithms detect text, colors and images and compress each in the way that suits it.</p>
+    <p>Text, stamps and signatures stay sharp. Compressed PDF shrinks scans on your own computer. Many files at once, no account and no upload.</p>
+    <p class="go">
+      <a class="btn" href="https://github.com/Marduk4all/compressed-pdf/releases/latest">Download for free</a>
+      <a class="plain" href="https://github.com/Marduk4all/compressed-pdf">View source code</a>
+    </p>
+    <p class="fine">macOS · Windows · Linux · MIT or Apache-2.0</p>
+  </div>
+
+  <div class="bench" aria-labelledby="bench-h">
+    <h2 id="bench-h">See for yourself</h2>
+    <div class="pick" role="group" aria-label="Choose a crop">
+      <button type="button" data-crop="text" aria-pressed="true">Text</button>
+      <button type="button" data-crop="table" aria-pressed="false">Table</button>
+      <button type="button" data-crop="stamp" aria-pressed="false">Stamp</button>
+      <button type="button" data-crop="signature" aria-pressed="false">Signature</button>
+      <button type="button" data-crop="photo" aria-pressed="false">Photo</button>
     </div>
+    <figure class="loupe" id="loupe">
+      <img id="img-right" src="images/text-compressed.png" width="640" height="330" alt="Crop compressed with Compressed PDF">
+      <img id="img-left" src="images/text-standard.png" width="640" height="330" alt="The same crop for comparison">
+      <span class="cut" aria-hidden="true"></span>
+      <span class="lab l" id="lab-left">Standard · 46 KB</span>
+      <span class="lab r">Compressed PDF · 47 KB</span>
+      <input type="range" id="split" min="0" max="100" value="50" aria-label="Move the divider between the two versions">
+    </figure>
+    <div class="versus">
+      <span>Show on the left:</span>
+      <label><input type="radio" name="left" value="standard" checked> Standard method, same size</label>
+      <label><input type="radio" name="left" value="original"> Original scan, 2.1 MB</label>
+    </div>
+  </div>
+</section>
+
+<!-- Größenvergleich, maßstäblich -->
+<section class="row" aria-labelledby="h-size">
+  <div class="head">
+    <h2 id="h-size">To scale</h2>
+    <p>An A4 letter, 300 dpi, color. Bar lengths match the file sizes.</p>
+  </div>
+  <div class="body">
+    <dl class="bars">
+      <div><dt>Scan as JPEG</dt><dd><i></i><b>2.1 MB</b></dd></div>
+      <div><dt>Typical: 150 dpi, JPEG 60</dt><dd><i></i><b>134 KB</b></dd></div>
+      <div class="us"><dt>Compressed PDF</dt><dd><i></i><b>47 KB</b></dd></div>
+    </dl>
+    <p>At about the same size, text similarity to the scan (SSIM) is 0.76 with the standard method and 0.89 with Compressed PDF.</p>
     <ul class="downloads" aria-label="Try it yourself">
       <li><a href="sample/sample-scan.jpg">Sample scan (JPEG, 2.1 MB)</a></li>
       <li><a href="sample/compressed-pdf.pdf">Compressed PDF result (47 KB)</a></li>
       <li><a href="sample/standard.pdf">Standard method, same size (46 KB)</a></li>
     </ul>
     <p class="note">The sample is a fictitious letter generated for this comparison. On a real 9-page scanned PDF (300 dpi, color) with an OCR text layer, Compressed PDF went from 3.0 MB to 373 KB – and the result is still searchable.</p>
-  </section>
+  </div>
+</section>
 
-  <section id="why" class="personal" aria-labelledby="h-why">
-    <h2 id="h-why">From the makers of Leveled Audio and Ducked Audio</h2>
-    <p>Compressed PDF is the third tool in the family of <a href="https://marduk4all.github.io/leveled-audio/">Leveled Audio</a> and <a href="https://marduk4all.github.io/ducked-audio/">Ducked Audio</a>. Same idea, same look: a small program that runs on your own computer, takes many files at once, explains its settings and costs nothing.</p>
-    <p>Its segmentation was tuned on real scans with a built-in evaluation tool that measures size and text quality, and compared with a commercial MRC compressor. If a page doesn't look right, <a href="https://github.com/Marduk4all/compressed-pdf/discussions">I'd love to hear about it</a> – just never share documents with personal data.</p>
-  </section>
-
-  <section aria-labelledby="h-how">
-    <h2 id="h-how">How it works: three layers</h2>
-    <p class="intro">MRC (Mixed Raster Content, ITU-T T.44) is the technique behind professional document compressors. Every page is analysed: ink is found, measured and classified as text, lines, image parts or noise.</p>
-    <div class="layers">
-      <div class="card"><h3>Text layer</h3><p>A 1-bit mask at full resolution, compressed losslessly with JBIG2 (arithmetic coding) or CCITT G4. Letters stay as sharp as in the scan.</p></div>
-      <div class="card"><h3>Text colors</h3><p>Black text, blue signatures and red stamps become a few flat colors. Rare colors go into a small color image.</p></div>
-      <div class="card"><h3>Background</h3><p>Paper, photos and logos with the text removed and the gaps filled (inpainting), at reduced resolution as JPEG.</p></div>
+<!-- Signatur: echte Ebenen auseinanderziehen -->
+<section class="layersec" id="ebenen" aria-labelledby="h-lay">
+  <div class="row">
+    <div class="head">
+      <h2 id="h-lay">One page, three layers</h2>
+      <p>This is how the sample letter is taken apart. Pull the page apart. Background and text mask come straight from the program; the color view is recreated for illustration.</p>
+      <label class="pull" for="spread">Together <input type="range" id="spread" min="0" max="100" value="72"> Apart</label>
+      <ol class="legend">
+        <li><strong>Text layer <em>24 KB</em></strong>1 bit, full 300 dpi, lossless as JBIG2 or CCITT G4. No pattern matching that could turn a 6 into an 8.</li>
+        <li><strong>Text colors <em>6 KB</em></strong>A few flat colors. In this letter:
+          <span class="inks" aria-label="four ink colors"><i style="background:#1c1a1d"></i><i style="background:#12616f"></i><i style="background:#1e3999"></i><i style="background:#8f6757"></i></span>
+          Rare colors go into a small extra image.</li>
+        <li><strong>Background <em>15 KB</em></strong>Paper and photos without the text, gaps filled, reduced and saved as JPEG.</li>
+      </ol>
     </div>
-  </section>
-
-  <section id="use-cases" aria-labelledby="h-use">
-    <h2 id="h-use">Use cases</h2>
-    <div class="cards">
-      <article class="card"><span class="emoji" aria-hidden="true">🗄</span><h3>Archives &amp; records</h3><ul><li>Letters, contracts and invoices kept small and readable.</li><li>Lossless text: no swapped digits.</li></ul></article>
-      <article class="card"><span class="emoji" aria-hidden="true">✉️</span><h3>E-mail &amp; uploads</h3><ul><li>Multi-page scans under 5–10 MB limits.</li><li>Portals that reject large PDFs.</li></ul></article>
-      <article class="card"><span class="emoji" aria-hidden="true">🏢</span><h3>Offices &amp; DMS</h3><ul><li>Whole folders at once, originals untouched.</li><li>Command line for scripts and scan folders.</li></ul></article>
-      <article class="card"><span class="emoji" aria-hidden="true">📱</span><h3>Phone &amp; flatbed scans</h3><ul><li>JPEG, PNG, TIFF or scanned PDFs in.</li><li>One compact PDF out.</li></ul></article>
+    <div class="stack" id="stack" role="img" aria-label="The sample letter split into background, text colors and text mask">
+      <div class="sheet s1"><img src="images/ebene-hintergrund.jpg" alt=""><span>Background</span></div>
+      <div class="sheet s2"><img src="images/ebene-farbe.png" alt=""><span>Text colors</span></div>
+      <div class="sheet s3"><img src="images/ebene-text.png" alt=""><span>Text mask</span></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="features" aria-labelledby="h-feat">
-    <h2 id="h-feat">What it does</h2>
-    <div class="cards">
-      <div class="card"><h3>Smart segmentation</h3><p>Connected components are measured (size, stroke width, contrast, color) and classified. Photos, logos and show-through stay in the background.</p></div>
-      <div class="card"><h3>Lossless text</h3><p>JBIG2 generic region or CCITT G4, whichever is smaller. No symbol substitution, so characters can never change.</p></div>
-      <div class="card"><h3>Five profiles</h3><p>From <code>archive</code> to <code>extreme</code>, plus every parameter in the settings – saved and reused on the command line.</p></div>
-      <div class="card"><h3>Drag &amp; drop</h3><p>Drop files or folders onto the window or the app icon. Each becomes <code>&lt;name&gt;-compressed.pdf</code> next to the original.</p></div>
-      <div class="card"><h3>Stays searchable</h3><p>An existing text layer (OCR) of a scanned PDF is carried over invisibly: search and copy keep working.</p></div>
-      <div class="card"><h3>Deterministic</h3><p>Same input and settings, same PDF – byte for byte, independent of the number of threads.</p></div>
-      <div class="card"><h3>Pure Rust, offline</h3><p>One program per platform. No Ghostscript, no external tools, no upload, no telemetry.</p></div>
-    </div>
-  </section>
+<section class="row" aria-labelledby="h-app">
+  <div class="head">
+    <h2 id="h-app">The app</h2>
+    <p>Drag files or folders onto the window. <code>letter.pdf</code> becomes <code>letter-compressed.pdf</code> next to it, and the original stays untouched.</p>
+    <ul class="facts">
+      <li>Takes JPEG, PNG, TIFF and scanned PDFs.</li>
+      <li>An existing OCR text layer stays searchable.</li>
+      <li>The same input gives the same PDF, byte for byte.</li>
+      <li>Pure Rust, no Ghostscript, no telemetry.</li>
+    </ul>
+  </div>
+  <div class="body shots">
+    <img src="images/gui-result-en.png" width="1360" height="1400" loading="lazy" alt="Result list of the desktop app with each file size before and after">
+    <img src="images/gui-start-en.png" width="1360" height="1120" loading="lazy" alt="Start screen of the app with drop zone and profile selection">
+  </div>
+</section>
 
-  <section id="vs-standard" aria-labelledby="h-vs">
-    <h2 id="h-vs">Compressed PDF or “reduce file size”?</h2>
-    <p>Most PDF tools shrink scans by lowering the resolution and saving the page as one JPEG. That's fine for photos, but text suffers first. Compressed PDF treats text and images differently.</p>
-    <table class="compare">
-      <caption>How the approaches differ</caption>
-      <thead><tr><th scope="col"></th><th scope="col">Compressed PDF</th><th scope="col">Typical “reduce file size”</th></tr></thead>
+<section class="row" aria-labelledby="h-prof">
+  <div class="head">
+    <h2 id="h-prof">Five profiles</h2>
+    <p>Measured on the sample letter. Every parameter can also be set individually.</p>
+  </div>
+  <div class="body scroll">
+    <table class="ledger">
+      <thead><tr><th scope="col">Profile</th><th scope="col">Use</th><th scope="col" class="num">Size</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Text</th><td>Full resolution, lossless (JBIG2/G4)</td><td>Lower resolution, JPEG artifacts</td></tr>
-        <tr><th scope="row">Colors and stamps</th><td>Kept as clean flat colors</td><td>Smeared at low quality</td></tr>
-        <tr><th scope="row">Photos and paper</th><td>Reduced resolution, JPEG</td><td>Reduced resolution, JPEG</td></tr>
-        <tr><th scope="row">Size at equal text quality</th><td>Small</td><td>About 3× larger</td></tr>
-        <tr><th scope="row">Many files</th><td>Batch, folders, app-icon drop</td><td>Often one file at a time</td></tr>
-        <tr><th scope="row">Price and privacy</th><td>Free, open source, offline</td><td>Often online or paid</td></tr>
+        <tr><th scope="row"><code>archive</code></th><td>best image quality</td><td class="num">61 KB</td></tr>
+        <tr class="def"><th scope="row"><code>standard</code></th><td>balanced, default</td><td class="num">47 KB</td></tr>
+        <tr><th scope="row"><code>smallest</code></th><td>stronger compression</td><td class="num">38 KB</td></tr>
+        <tr><th scope="row"><code>ultra</code></th><td>sharp text, coarser images</td><td class="num">33 KB</td></tr>
+        <tr><th scope="row"><code>extreme</code></th><td>smallest file, text slightly rougher</td><td class="num">18 KB</td></tr>
       </tbody>
     </table>
-    <p class="note">General comparison, not a review of a specific product. Product names are trademarks of their owners. Compressed PDF is an independent project.</p>
-  </section>
+<pre><code>compressed-pdf compress scan.pdf          # → scan-compressed.pdf
+compressed-pdf compress -p ultra *.jpg    # stronger, many files</code></pre>
+  </div>
+</section>
 
-  <section aria-labelledby="h-shots">
-    <h2 id="h-shots">Screenshots</h2>
-    <div class="shots">
-      <figure><img src="images/gui-start-en.png" width="1360" height="1120" loading="lazy" alt="Start screen with large drop zone and profile selection"><figcaption>Drop files or folders, or click Load files.</figcaption></figure>
-      <figure><img src="images/gui-result-en.png" width="1360" height="1400" loading="lazy" alt="Result list with size before and after and compression factor per file"><figcaption>Every file with its size before and after.</figcaption></figure>
+<section class="download" id="start" aria-labelledby="h-start">
+  <div class="row">
+    <div class="head">
+      <h2 id="h-start">Download</h2>
+      <p>Pick the file whose name ends like this. Unpack, start, done. On a Mac, <a href="#macos">allow it once</a>.</p>
     </div>
-  </section>
+    <ul class="body files" id="files">
+      <li data-os="mac"><a href="https://github.com/Marduk4all/compressed-pdf/releases/latest"><span>Mac, any model</span><code>-macos.tar.gz</code></a></li>
+      <li data-os="win"><a href="https://github.com/Marduk4all/compressed-pdf/releases/latest"><span>Windows 10/11, Intel or AMD</span><code>-windows-x64.zip</code></a></li>
+      <li><a href="https://github.com/Marduk4all/compressed-pdf/releases/latest"><span>Windows 11 on ARM</span><code>-windows-arm64.zip</code></a></li>
+      <li data-os="linux"><a href="https://github.com/Marduk4all/compressed-pdf/releases/latest"><span>Linux desktop</span><code>-linux-x64.tar.gz</code></a></li>
+      <li><a href="https://github.com/Marduk4all/compressed-pdf/releases/latest"><span>Linux server, command line only</span><code>-linux-x64-cli-only.tar.gz</code></a></li>
+    </ul>
+  </div>
+</section>
 
-  <section aria-labelledby="h-profiles">
-    <h2 id="h-profiles">Profiles</h2>
-    <table>
-      <caption>Size of the sample letter (2.1 MB scan) per profile.</caption>
-      <thead><tr><th scope="col">Profile</th><th scope="col">Sample letter</th><th scope="col">Use</th></tr></thead>
-      <tbody>
-        <tr><td><code>archive</code></td><td>61 KB</td><td>best image quality</td></tr>
-        <tr><td><code>standard</code> (default)</td><td>47 KB</td><td>balanced</td></tr>
-        <tr><td><code>smallest</code></td><td>38 KB</td><td>stronger compression</td></tr>
-        <tr><td><code>ultra</code></td><td>33 KB</td><td>sharp text, coarser images</td></tr>
-        <tr><td><code>extreme</code></td><td>18 KB</td><td>smallest files, text slightly rougher</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section id="start" aria-labelledby="h-start">
-    <h2 id="h-start">Get started</h2>
-    <ol class="steps">
-      <li><a href="https://github.com/Marduk4all/compressed-pdf/releases/latest">Download</a> the archive for your system and unpack it. On macOS, move <strong>Compressed PDF.app</strong> to Applications and allow it once on first start (<a href="#macos">how</a>).</li>
-      <li>Drag PDFs, images or folders onto the window or the app icon – or click <strong>Load files …</strong>.</li>
-      <li>Done: <code>letter.pdf</code> becomes <code>letter-compressed.pdf</code> in the same folder. The original stays untouched.</li>
-    </ol>
-    <table class="files">
-      <caption>Which file do I need? Pick the one whose name ends like this:</caption>
-      <thead><tr><th scope="col">Your computer</th><th scope="col">File name ends in</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Mac (any model)</th><td><code>-macos.tar.gz</code></td></tr>
-        <tr><th scope="row">Windows 10/11 (Intel/AMD)</th><td><code>-windows-x64.zip</code></td></tr>
-        <tr><th scope="row">Windows 11 on ARM</th><td><code>-windows-arm64.zip</code></td></tr>
-        <tr><th scope="row">Linux desktop</th><td><code>-linux-x64.tar.gz</code></td></tr>
-        <tr><th scope="row">Linux server / Docker, command line only</th><td><code>-linux-x64-cli-only.tar.gz</code></td></tr>
-      </tbody>
-    </table>
-    <p>Prefer the command line? The same compression is available as <code>compressed-pdf</code>:</p>
-    <pre><code>compressed-pdf compress scan.pdf              # → scan-compressed.pdf
-compressed-pdf compress -p ultra *.jpg        # stronger, many files
-compressed-pdf dump-config standard > my.toml # all parameters</code></pre>
-    <p>Full documentation: <a href="https://github.com/Marduk4all/compressed-pdf/blob/main/docs/GUIDE.md">user guide</a> · <a href="https://github.com/Marduk4all/compressed-pdf/blob/main/docs/ANLEITUNG.md" hreflang="de">Bedienungsanleitung (Deutsch)</a></p>
-  </section>
-
-  <section id="faq" class="faq" aria-labelledby="h-faq">
-    <h2 id="h-faq">Frequently asked questions</h2>
+<section class="row" id="faq" aria-labelledby="h-faq">
+  <div class="head"><h2 id="h-faq">Questions</h2></div>
+  <div class="body faq">
     <details><summary>Is this just lowering the resolution?</summary><p>No. Lowering the resolution blurs text. Compressed PDF keeps text at full resolution in a lossless layer and only reduces what the eye doesn't need sharp: paper and photos.</p></details>
     <details><summary>Can numbers change, like with some JBIG2 scanners?</summary><p>No. The text layer is lossless; there is no pattern matching that could replace a 6 with an 8.</p></details>
     <details><summary>Which files can I compress?</summary><p>JPEG, PNG, TIFF (also multi-page) and scanned PDFs where each page is an image. PDFs that are already MRC-compressed, password-protected or contain vector text are reported and skipped.</p></details>
@@ -273,38 +274,21 @@ compressed-pdf dump-config standard > my.toml # all parameters</code></pre>
       <pre><code>xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"</code></pre>
       <p>For the command-line tool, in the unpacked folder: <code>xattr -d com.apple.quarantine ./compressed-pdf</code>. Tip: type <code>xattr -dr com.apple.quarantine </code> (with a space at the end) and drag the app into the Terminal window to insert its path.</p>
     </details>
-  </section>
+  </div>
+</section>
 
 </main>
 
 <footer>
-  <div class="wrap">
-    <p>Compressed PDF is free software, dual-licensed under MIT or Apache-2.0. <a href="https://github.com/Marduk4all/compressed-pdf">Source code</a> · <a href="https://github.com/Marduk4all/compressed-pdf/issues">Report a bug</a> · <a href="https://github.com/Marduk4all/compressed-pdf/discussions">Questions &amp; ideas</a> · <a href="https://marduk4all.github.io/leveled-audio/">Leveled Audio</a> · <a href="https://marduk4all.github.io/ducked-audio/">Ducked Audio</a> · <a href="https://marduk4all.github.io/compressed-jpg/">Compressed JPG</a> · <a href="de/" hreflang="de" lang="de">Deutsch</a></p>
+  <div class="row">
+    <div class="head"><p><strong>From the makers of Leveled Audio and Ducked Audio.</strong></p></div>
+    <div class="body">
+      <p>Does a page not look right? <a href="https://github.com/Marduk4all/compressed-pdf/discussions">Let me know</a>, but never share documents with personal data.</p>
+      <p>Compressed PDF is free software, dual-licensed under MIT or Apache-2.0. <a href="https://github.com/Marduk4all/compressed-pdf">Source code</a> · <a href="https://github.com/Marduk4all/compressed-pdf/issues">Report a bug</a> · <a href="https://github.com/Marduk4all/compressed-pdf/discussions">Questions &amp; ideas</a> · <a href="https://marduk4all.github.io/leveled-audio/">Leveled Audio</a> · <a href="https://marduk4all.github.io/ducked-audio/">Ducked Audio</a> · <a href="https://marduk4all.github.io/compressed-jpg/">Compressed JPG</a> · <a href="de/" hreflang="de" lang="de">Deutsch</a> · <a href="https://github.com/Marduk4all/compressed-pdf/blob/main/docs/GUIDE.md">User guide</a></p>
+    </div>
   </div>
 </footer>
-<script>
-/* Menü „Weitere Projekte“: öffnet bei Maus (CSS :hover), Tastatur (:focus-within) und Klick/Tippen (.open). */
-document.querySelectorAll('.more').forEach(function (m) {
-  var b = m.querySelector('button');
-  function set(open) {
-    m.classList.toggle('open', open); m.classList.toggle('closed', !open);
-    b.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-  b.addEventListener('click', function () { set(!m.classList.contains('open')); });
-  m.addEventListener('mouseenter', function () { m.classList.remove('closed'); b.setAttribute('aria-expanded', 'true'); });
-  m.addEventListener('mouseleave', function () { if (!m.classList.contains('open')) b.setAttribute('aria-expanded', 'false'); });
-  m.addEventListener('focusin', function (e) { if (e.target !== b) m.classList.remove('closed'); });
-  m.addEventListener('focusout', function (e) { if (!m.contains(e.relatedTarget)) m.classList.remove('closed'); });
-  m.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); b.focus(); } });
-  document.addEventListener('click', function (e) { if (!m.contains(e.target)) set(false); });
-});
-</script>
-<script>
-/* Link auf eine Frage (#macos): Antwort aufklappen. */
-(function () {
-  function open() { var d = document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; }
-  window.addEventListener('hashchange', open); open();
-})();
-</script>
+
+<script src="app.js"></script>
 </body>
 </html>
