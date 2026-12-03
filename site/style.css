@@ -53,6 +53,8 @@ h2 { font-size: clamp(30px, 3.4vw, 44px); font-weight: 700; text-wrap: balance; 
 .more li a, .more li span[aria-current] { display: block; padding: 10px 14px; color: var(--text); text-decoration: none; border-top: 1px solid var(--border); }
 .more li a:hover { background: var(--tint); }
 .more li span[aria-current] { background: var(--tint); }
+.more li a, .more li span[aria-current] { display: flex; align-items: center; gap: 12px; }
+.more li img { width: 36px; height: 36px; flex: none; border-radius: 9px; }
 .more small { display: block; font-weight: 400; color: var(--muted); }
 
 /* Einstieg: geteilte Fläche */
@@ -185,3 +187,10 @@ footer p { margin: 0 0 10px; }
 .downloads { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 14px; padding: 0; list-style: none; font-weight: 600; }
 .note { color: var(--muted); font-size: 14px; }
 .faq details pre { margin: 10px 0; }
+
+/* Handy: Menü „Weitere Projekte“ unter der ganzen Kopfzeile, volle Breite */
+@media (max-width: 900px) {
+  .top .wrap { position: relative; }
+  .more { position: static; }
+  .more ul { left: 16px; right: 16px; top: 100%; width: auto; }
+}
