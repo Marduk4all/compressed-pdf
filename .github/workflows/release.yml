@@ -30,8 +30,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: aarch64-apple-darwin, os: macos-latest, asset: "" }
-          - { target: x86_64-apple-darwin, os: macos-latest, asset: "" }
+          - { target: aarch64-apple-darwin, os: macos-15-intel, asset: "" }
+          - { target: x86_64-apple-darwin, os: macos-15-intel, asset: "" }
           - { target: x86_64-pc-windows-msvc, os: windows-latest, asset: windows-x64 }
           - { target: aarch64-pc-windows-msvc, os: windows-latest, asset: windows-arm64 }
           - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, asset: linux-x64-cli-only }
@@ -103,7 +103,9 @@ jobs:
   universal:
     name: macOS Universal
     needs: build
-    runs-on: macos-latest
+    # Intel-Image: GitHub teilte den ARM-Runnern (macos-latest) oft keinen zu.
+    # Apple Silicon wird darauf mitgebaut (cargo --target).
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
