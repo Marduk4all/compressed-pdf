@@ -83,13 +83,15 @@ jobs:
           target\x86_64-pc-windows-msvc\release\compressed-pdf.exe compress docs\sample\sample-scan.jpg -o out.pdf
 
   macos:
-    runs-on: macos-latest
+    # Intel-Image: GitHub teilte den ARM-Runnern (macos-latest) oft keinen zu.
+    # Apple Silicon wird darauf nur mitgebaut, nicht ausgeführt.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin, x86_64-apple-darwin
-      - name: Tests (Apple Silicon)
+      - name: Tests (Intel)
         run: cargo test --workspace --all-features
       - name: Universal-Binaries und App
         run: |
@@ -109,8 +111,5 @@ jobs:
               echo "::error::$b: Nicht-System-Bibliothek gelinkt"; exit 1
             fi
           done
-      - name: Binary läuft (arm64 und x86_64)
-        run: |
-          arch -arm64 ./compressed-pdf-universal compress docs/sample/sample-scan.jpg -o a.pdf
-          arch -x86_64 ./compressed-pdf-universal compress docs/sample/sample-scan.jpg -o b.pdf
-          cmp a.pdf b.pdf && echo "bytegleich über Architekturen" || echo "::warning::arm64 und x86_64 liefern unterschiedliche Bytes (SIMD im JPEG-Encoder?)"
+      - name: Binary läuft
+        run: ./compressed-pdf-universal compress docs/sample/sample-scan.jpg -o a.pdf
