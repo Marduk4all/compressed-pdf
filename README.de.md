@@ -69,9 +69,9 @@ Bei **gleicher Dateigröße** wie Compressed PDF schafft das Standardverfahren n
 |---|---|---|
 | `archive` | 61 KB | beste Bildqualität |
 | `standard` (Vorgabe) | 47 KB | ausgewogen |
-| `smallest` | 38 KB | stärker komprimiert |
-| `ultra` | 33 KB | scharfer Text, gröbere Bilder |
-| `extreme` | 18 KB | kleinste Dateien, Text etwas rauer (arbeitet mit 150 dpi) |
+| `smallest` | 37 KB | stärker komprimiert |
+| `ultra` | 34 KB | scharfer Text, gröbere Bilder |
+| `extreme` | 19 KB | kleinste Dateien, Text etwas rauer (arbeitet mit 150 dpi) |
 
 ## Schnellstart
 

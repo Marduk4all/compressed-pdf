@@ -69,9 +69,9 @@ At the **same file size** as Compressed PDF, the standard method only manages 15
 |---|---|---|
 | `archive` | 61 KB | best image quality |
 | `standard` (default) | 47 KB | balanced |
-| `smallest` | 38 KB | stronger compression |
-| `ultra` | 33 KB | sharp text, coarser images |
-| `extreme` | 18 KB | smallest files, text slightly rougher (works at 150 dpi) |
+| `smallest` | 37 KB | stronger compression |
+| `ultra` | 34 KB | sharp text, coarser images |
+| `extreme` | 19 KB | smallest files, text slightly rougher (works at 150 dpi) |
 
 ## Quick start
 

@@ -5126,13 +5126,13 @@ SOFTWARE.
 --------------------------------------------------------------------------------
 MIT License
 Verwendet von:
-  - compressed-pdf-codecs 0.2.0
-  - compressed-pdf-core 0.2.0
-  - compressed-pdf-engine 0.2.0
-  - compressed-pdf-gui 0.2.0
-  - compressed-pdf-io 0.2.0
-  - compressed-pdf-pdf 0.2.0
-  - compressed-pdf-segment 0.2.0
+  - compressed-pdf-codecs 0.3.0
+  - compressed-pdf-core 0.3.0
+  - compressed-pdf-engine 0.3.0
+  - compressed-pdf-gui 0.3.0
+  - compressed-pdf-io 0.3.0
+  - compressed-pdf-pdf 0.3.0
+  - compressed-pdf-segment 0.3.0
   - accesskit 0.25.2
   - accesskit_atspi_common 0.21.1
   - accesskit_consumer 0.39.2
@@ -8073,13 +8073,13 @@ SOFTWARE.
 --------------------------------------------------------------------------------
 MIT License
 Verwendet von:
-  - compressed-pdf-cli 0.2.0
-  - compressed-pdf-codecs 0.2.0
-  - compressed-pdf-core 0.2.0
-  - compressed-pdf-engine 0.2.0
-  - compressed-pdf-io 0.2.0
-  - compressed-pdf-pdf 0.2.0
-  - compressed-pdf-segment 0.2.0
+  - compressed-pdf-cli 0.3.0
+  - compressed-pdf-codecs 0.3.0
+  - compressed-pdf-core 0.3.0
+  - compressed-pdf-engine 0.3.0
+  - compressed-pdf-io 0.3.0
+  - compressed-pdf-pdf 0.3.0
+  - compressed-pdf-segment 0.3.0
   - brotli-decompressor 5.0.3
   - r-efi 6.0.0
   - windows-link 0.2.1
