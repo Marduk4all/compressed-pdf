@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions and help
-    url: https://github.com/Marduk4all/compressed-pdf/discussions
-    about: Ask how to use Compressed PDF, which profile fits your documents, or share results.
+    url: https://github.com/Marduk4all/tiu-compressed-pdf/discussions
+    about: Ask how to use TIU Compressed PDF, which profile fits your documents, or share results.
   - name: Security issue
-    url: https://github.com/Marduk4all/compressed-pdf/security/advisories/new
+    url: https://github.com/Marduk4all/tiu-compressed-pdf/security/advisories/new
     about: Please report security problems privately.

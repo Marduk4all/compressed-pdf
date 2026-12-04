@@ -1,5 +1,5 @@
-Compressed PDF – third-party licenses
-====================================
+TIU Compressed PDF – third-party licenses
+========================================
 
 This program contains the following third-party components.
 
@@ -8,8 +8,8 @@ INDEPENDENT JPEG GROUP
 This software is based in part on the work of the Independent JPEG Group
 (via the jpeg-encoder crate, license (MIT OR Apache-2.0) AND IJG).
 
-FONTS OF THE DESKTOP APP (compressed-pdf-gui only, embedded via egui)
-======================================================================
+FONTS OF THE DESKTOP APP (tiu-compressed-pdf-gui only, embedded via egui)
+==========================================================================
 Hack, Noto Emoji – SIL Open Font License 1.1:
 
 This Font Software is licensed under the SIL Open Font License,
@@ -5126,13 +5126,13 @@ SOFTWARE.
 --------------------------------------------------------------------------------
 MIT License
 Verwendet von:
-  - compressed-pdf-codecs 0.3.0
-  - compressed-pdf-core 0.3.0
-  - compressed-pdf-engine 0.3.0
-  - compressed-pdf-gui 0.3.0
-  - compressed-pdf-io 0.3.0
-  - compressed-pdf-pdf 0.3.0
-  - compressed-pdf-segment 0.3.0
+  - tiu-compressed-pdf-codecs 0.4.0
+  - tiu-compressed-pdf-core 0.4.0
+  - tiu-compressed-pdf-engine 0.4.0
+  - tiu-compressed-pdf-gui 0.4.0
+  - tiu-compressed-pdf-io 0.4.0
+  - tiu-compressed-pdf-pdf 0.4.0
+  - tiu-compressed-pdf-segment 0.4.0
   - accesskit 0.25.2
   - accesskit_atspi_common 0.21.1
   - accesskit_consumer 0.39.2
@@ -8073,13 +8073,13 @@ SOFTWARE.
 --------------------------------------------------------------------------------
 MIT License
 Verwendet von:
-  - compressed-pdf-cli 0.3.0
-  - compressed-pdf-codecs 0.3.0
-  - compressed-pdf-core 0.3.0
-  - compressed-pdf-engine 0.3.0
-  - compressed-pdf-io 0.3.0
-  - compressed-pdf-pdf 0.3.0
-  - compressed-pdf-segment 0.3.0
+  - tiu-compressed-pdf-cli 0.4.0
+  - tiu-compressed-pdf-codecs 0.4.0
+  - tiu-compressed-pdf-core 0.4.0
+  - tiu-compressed-pdf-engine 0.4.0
+  - tiu-compressed-pdf-io 0.4.0
+  - tiu-compressed-pdf-pdf 0.4.0
+  - tiu-compressed-pdf-segment 0.4.0
   - brotli-decompressor 5.0.3
   - r-efi 6.0.0
   - windows-link 0.2.1

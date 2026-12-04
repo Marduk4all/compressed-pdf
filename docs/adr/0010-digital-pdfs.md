@@ -8,7 +8,7 @@ The PDF reader took the largest image of every page for a scan. A digitally crea
 ## Decision
 A page counts as a scan only if its main image is drawn, covers at least 80 % of the visible page and no visible text follows it. If any page of a PDF fails this test, the document is rewritten:
 
-- The object graph reachable from catalog and info dictionary is kept (`compressed-pdf-pdf::write_document`); nothing is rendered.
+- The object graph reachable from catalog and info dictionary is kept (`tiu-compressed-pdf-pdf::write_document`); nothing is rendered.
 - Gray images that are (nearly) black and white become 1-bit; JPEGs are re-encoded with the photo encoder only if that saves at least 20 %, lossless photos only if it saves half. Transparency masks stay exact.
 - Pictures shown at more than the profile's `photo.max_dpi` are scaled down, judged by their largest use on any page or form. Images that anything else also names (patterns, annotations) keep their size, as do black-and-white images and graphics with few colors.
 - Flate streams are deflated again; XMP metadata stays unfiltered; PDF/A-1 files get no object streams.

@@ -1,7 +1,7 @@
 name: Website
 
 # Baut die Projektseite aus site/ (plus Bilder aus docs/images und assets)
-# und veröffentlicht sie auf GitHub Pages: https://marduk4all.github.io/compressed-pdf/
+# und veröffentlicht sie auf GitHub Pages: https://marduk4all.github.io/tiu-compressed-pdf/
 
 on:
   push:
@@ -32,9 +32,9 @@ jobs:
           cp -r site/. _site/
           cp docs/images/gui-*-en.png docs/images/gui-*-de.png docs/images/comparison-*.png docs/images/social-preview.jpg _site/images/
           cp assets/icon-256.png _site/images/
-          cp docs/sample/sample-scan.jpg docs/images/comparison/compressed-pdf.pdf docs/images/comparison/standard.pdf _site/sample/
+          cp docs/sample/sample-scan.jpg docs/images/comparison/tiu-compressed-pdf.pdf docs/images/comparison/standard.pdf _site/sample/
           touch _site/.nojekyll
-          # Stylesheet mit Version verlinken (Safari-Cache), wie bei Leveled Audio / TIU Audio Ducker.
+          # Stylesheet mit Version verlinken (Safari-Cache), wie bei TIU Audio Leveler / TIU Audio Ducker.
           v=${GITHUB_SHA::7}
           sed -i "s#href=\"style.css\"#href=\"style.css?v=$v\"#; s#href=\"../style.css\"#href=\"../style.css?v=$v\"#; s#src=\"app.js\"#src=\"app.js?v=$v\"#; s#src=\"../app.js\"#src=\"../app.js?v=$v\"#" _site/index.html _site/de/index.html
       - uses: actions/configure-pages@v5

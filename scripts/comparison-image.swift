@@ -1,7 +1,7 @@
 // Setzt das Vergleichsbild für README und Website zusammen (Englisch und Deutsch):
-// Original-Scan | Standardverfahren (Auflösung + JPEG) | Compressed PDF – bei gleicher Dateigröße.
+// Original-Scan | Standardverfahren (Auflösung + JPEG) | TIU Compressed PDF – bei gleicher Dateigröße.
 //
-// Vorher: cargo run --release -p compressed-pdf-eval --example comparison -- docs/sample/sample-scan.jpg docs/images/comparison
+// Vorher: cargo run --release -p tiu-compressed-pdf-eval --example comparison -- docs/sample/sample-scan.jpg docs/images/comparison
 // Aufruf (nur macOS): swift scripts/comparison-image.swift [Ordner]   (Default: docs/images)
 
 import AppKit
@@ -52,14 +52,14 @@ for lang in ["en", "de"] {
     NSGradient(colors: [rgb(0x9E, 0x16, 0x24), accent, accent2])!.draw(in: NSRect(x: 0, y: 0, width: W, height: HEAD), angle: 0)
     text(de ? "Gleiche Dateigröße – andere Klasse" : "Same file size. Different league.", CGFloat(M), 42, 64, .white, bold: true)
     let std = "\(Int((info["standard_dpi"] as? NSNumber)?.doubleValue ?? 150)) dpi, JPEG \(info["standard_jpeg_quality"] ?? "")"
-    text(de ? "Ein gescannter Brief (A4, 300 dpi, \(kb(info["input_bytes"]))) auf ~\(kb(info["compressed_pdf_bytes"])) verkleinert: links das Original, in der Mitte das übliche Verfahren (Auflösung reduzieren + JPEG, \(std)), rechts Compressed PDF. Ausschnitte 1:1."
-             : "A scanned letter (A4, 300 dpi, \(kb(info["input_bytes"]))) shrunk to ~\(kb(info["compressed_pdf_bytes"])): left the original, middle the usual method (downsample + JPEG, \(std)), right Compressed PDF. Crops at 1:1.",
+    text(de ? "Ein gescannter Brief (A4, 300 dpi, \(kb(info["input_bytes"]))) auf ~\(kb(info["tiu_compressed_pdf_bytes"])) verkleinert: links das Original, in der Mitte das übliche Verfahren (Auflösung reduzieren + JPEG, \(std)), rechts TIU Compressed PDF. Ausschnitte 1:1."
+             : "A scanned letter (A4, 300 dpi, \(kb(info["input_bytes"]))) shrunk to ~\(kb(info["tiu_compressed_pdf_bytes"])): left the original, middle the usual method (downsample + JPEG, \(std)), right TIU Compressed PDF. Crops at 1:1.",
          CGFloat(M), 140, 27, rgb(255, 255, 255, 0.95), width: CGFloat(W - 2 * M))
 
     let cols: [(String, String, NSColor)] = [
         (de ? "Original-Scan" : "Original scan", "JPEG · \(kb(info["input_bytes"]))", muted),
         (de ? "Standardverfahren" : "Standard method", "\(std) · \(kb(info["standard_bytes"]))", muted),
-        ("Compressed PDF", "Smart MRC · \(kb(info["compressed_pdf_bytes"]))", accent),
+        ("TIU Compressed PDF", "Smart MRC · \(kb(info["tiu_compressed_pdf_bytes"]))", accent),
     ]
     for (i, c) in cols.enumerated() {
         let x = CGFloat(M + i * (CW + GAP))
@@ -80,7 +80,7 @@ for lang in ["en", "de"] {
         y += heights[r] + ROWGAP
     }
     let fmt = { (k: String) -> String in
-        let s = String(format: "%.2f", ((info[k] as? [String: Any])?["standard"] as? NSNumber)?.doubleValue ?? 0) + " → " + String(format: "%.2f", ((info[k] as? [String: Any])?["compressed_pdf"] as? NSNumber)?.doubleValue ?? 0)
+        let s = String(format: "%.2f", ((info[k] as? [String: Any])?["standard"] as? NSNumber)?.doubleValue ?? 0) + " → " + String(format: "%.2f", ((info[k] as? [String: Any])?["tiu_compressed_pdf"] as? NSNumber)?.doubleValue ?? 0)
         return german ? s.replacingOccurrences(of: ".", with: ",") : s
     }
     text(de ? "Fiktives Beispieldokument (scripts/make-sample-scan.swift). Text-SSIM \(fmt("ssim_text")) · übliche Voreinstellung „150 dpi, JPEG 60“ bräuchte \(kb(info["typical_150dpi_q60_bytes"]))."

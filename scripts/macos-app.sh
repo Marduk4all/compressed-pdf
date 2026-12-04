@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
-# Baut aus der GUI ein macOS-Programm „Compressed PDF.app“ (mit Icon), das sich per
+# Baut aus der GUI ein macOS-Programm „TIU Compressed PDF.app“ (mit Icon), das sich per
 # Doppelklick (Finder, Dock, Launchpad) ohne Terminal-Fenster starten lässt.
-# Gleicher Aufbau wie bei Leveled Audio und TIU Audio Ducker.
+# Gleicher Aufbau wie bei TIU Audio Leveler und TIU Audio Ducker.
 #
 # Aufruf:  scripts/macos-app.sh [GUI-Binary] [Zielordner]
-#   Default: target/release/compressed-pdf-gui  →  target/release/Compressed PDF.app
+#   Default: target/release/tiu-compressed-pdf-gui  →  target/release/TIU Compressed PDF.app
 #   Ohne Argument baut das Skript die GUI vorher selbst, damit nie ein veraltetes
 #   Binary im Programm landet.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-bin="${1:-$root/target/release/compressed-pdf-gui}"
+bin="${1:-$root/target/release/tiu-compressed-pdf-gui}"
 out="${2:-$(dirname "$bin")}"
 if [ $# -eq 0 ]; then
-  (cd "$root" && cargo build --release -p compressed-pdf-gui)
+  (cd "$root" && cargo build --release -p tiu-compressed-pdf-gui)
 fi
 version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Cargo.toml" | head -1)"
 
-[ -x "$bin" ] || { echo "GUI-Binary fehlt: $bin (erst: cargo build --release -p compressed-pdf-gui)" >&2; exit 1; }
+[ -x "$bin" ] || { echo "GUI-Binary fehlt: $bin (erst: cargo build --release -p tiu-compressed-pdf-gui)" >&2; exit 1; }
 
-name="Compressed PDF"
+name="TIU Compressed PDF"
 app="$out/$name.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$bin" "$app/Contents/MacOS/compressed-pdf-gui"
-chmod +x "$app/Contents/MacOS/compressed-pdf-gui"
+cp "$bin" "$app/Contents/MacOS/tiu-compressed-pdf-gui"
+chmod +x "$app/Contents/MacOS/tiu-compressed-pdf-gui"
 for f in LICENSE-MIT LICENSE-APACHE; do
   [ -f "$root/$f" ] && cp "$root/$f" "$app/Contents/Resources/"
 done
@@ -46,9 +46,9 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <dict>
   <key>CFBundleName</key><string>$name</string>
   <key>CFBundleDisplayName</key><string>$name</string>
-  <key>CFBundleIdentifier</key><string>org.compressedpdf.gui</string>
+  <key>CFBundleIdentifier</key><string>org.tiucompressedpdf.gui</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>CFBundleExecutable</key><string>compressed-pdf-gui</string>
+  <key>CFBundleExecutable</key><string>tiu-compressed-pdf-gui</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>CFBundleShortVersionString</key><string>$version</string>

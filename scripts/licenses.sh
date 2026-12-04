@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=THIRD_PARTY_LICENSES.txt
 {
-  echo "Compressed PDF – third-party licenses"
-  echo "===================================="
+  echo "TIU Compressed PDF – third-party licenses"
+  echo "========================================"
   echo
   echo "This program contains the following third-party components."
   echo
@@ -15,8 +15,8 @@ out=THIRD_PARTY_LICENSES.txt
   echo "This software is based in part on the work of the Independent JPEG Group"
   echo "(via the jpeg-encoder crate, license (MIT OR Apache-2.0) AND IJG)."
   echo
-  echo "FONTS OF THE DESKTOP APP (compressed-pdf-gui only, embedded via egui)"
-  echo "======================================================================"
+  echo "FONTS OF THE DESKTOP APP (tiu-compressed-pdf-gui only, embedded via egui)"
+  echo "=========================================================================="
   echo "Hack, Noto Emoji – SIL Open Font License 1.1:"
   echo
   cat licenses/OFL-1.1-Hack-Noto.txt
@@ -25,10 +25,10 @@ out=THIRD_PARTY_LICENSES.txt
   echo
   cat licenses/Ubuntu-font-1.0.txt
   echo
-  # Ausgeliefert werden compressed-pdf (Kommandozeile) und compressed-pdf-gui.
+  # Ausgeliefert werden tiu-compressed-pdf (Kommandozeile) und tiu-compressed-pdf-gui.
   # Die GUI enthält alle Abhängigkeiten der Kommandozeile außer clap/env_logger,
   # daher werden beide Manifeste zusammengeführt.
-  cargo about generate -m crates/compressed-pdf-gui/Cargo.toml about.hbs
-  cargo about generate -m crates/compressed-pdf-cli/Cargo.toml about.hbs
+  cargo about generate -m crates/tiu-compressed-pdf-gui/Cargo.toml about.hbs
+  cargo about generate -m crates/tiu-compressed-pdf-cli/Cargo.toml about.hbs
 } > "$out"
 echo "geschrieben: $out ($(wc -c < "$out" | tr -d ' ') Bytes)"

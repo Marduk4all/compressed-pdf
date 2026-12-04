@@ -1,5 +1,5 @@
 // Erzeugt das Vorschaubild für geteilte Links (GitHub „Social preview“, 1280×640).
-// Aufbau wie bei Leveled Audio / TIU Audio Ducker, rote Palette.
+// Aufbau wie bei TIU Audio Leveler / TIU Audio Ducker, rote Palette.
 //
 // Aufruf (nur macOS):  swift scripts/social-preview.swift [Ziel.png]
 //   Default: docs/images/social-preview.png
@@ -28,12 +28,12 @@ func text(_ s: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, _ c: NSColor
 if let icon = NSImage(contentsOf: root.appendingPathComponent("assets/icon.png")) {
     icon.draw(in: NSRect(x: 64, y: H - 64 - 150, width: 150, height: 150))
 }
-text("Compressed PDF", 232, CGFloat(H) - 145, 50, .white, .heavy)
+text("TIU Compressed PDF", 232, CGFloat(H) - 145, 43, .white, .heavy)
 text("Advanced smart MRC compression", 236, CGFloat(H) - 190, 27, rgb(255, 225, 205), .semibold)
 text("Scanned documents 10–50× smaller.\nText stays sharp, colors and photos stay.\nFree, open source, offline.", 64, 90, 30, rgb(255, 255, 255, 0.95), .medium)
-// Ausschnitte: Standard (oben) gegen Compressed PDF (unten)
+// Ausschnitte: Standard (oben) gegen TIU Compressed PDF (unten)
 let cmp = root.appendingPathComponent("docs/images/comparison")
-for (i, (name, label)) in [("text-standard", "Standard JPEG · same size"), ("text-compressed", "Compressed PDF")].enumerated() {
+for (i, (name, label)) in [("text-standard", "Standard JPEG · same size"), ("text-compressed", "TIU Compressed PDF")].enumerated() {
     guard let img = NSImage(contentsOf: cmp.appendingPathComponent("\(name).png")) else { continue }
     let r = NSRect(x: 712, y: 300 - i * 262, width: 520, height: 184)
     rgb(255, 255, 255, 0.15).setFill(); NSBezierPath(roundedRect: r.insetBy(dx: -8, dy: -8), xRadius: 12, yRadius: 12).fill()

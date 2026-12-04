@@ -9,7 +9,7 @@
     left.src = base + 'images/' + crop + '-' + ver + '.png';
     right.src = base + 'images/' + crop + '-compressed.png';
     left.height = right.height = sizes[crop];
-    $('lab-left').textContent = ver === 'original' ? (de ? 'Original · 2,1 MB' : 'Original · 2.1 MB') : 'Standard · 46 KB';
+    $('lab-left').textContent = ver === 'original' ? (de ? 'Original · 2,1 MB' : 'Original · 2.1 MB') : 'Standard · 42 KB';
   }
   document.querySelectorAll('[data-crop]').forEach(function (b) {
     b.addEventListener('click', function () {

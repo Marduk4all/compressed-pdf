@@ -1,5 +1,5 @@
 /* Projektseite „Prüftisch“: volle Farbflächen, harte Kanten, echte Zwischenbilder.
-   Farben unverändert aus Compressed PDF. Nur Systemschriften (Framework §8). */
+   Farben unverändert aus TIU Compressed PDF. Nur Systemschriften (Framework §8). */
 :root {
   --accent: #b71c2c;
   --accent-dark: #8e121f;

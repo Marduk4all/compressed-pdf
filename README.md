@@ -1,15 +1,17 @@
-# Compressed PDF
+# TIU Compressed PDF
+
+*TIU = “Tools I Use”.*
 
 **Advanced smart MRC compression for scanned documents: PDFs 10–50× smaller, while text stays sharp and colors, stamps and photos are kept. Free, open source and offline.**
 
-[![Release](https://img.shields.io/github/v/release/Marduk4all/compressed-pdf)](https://github.com/Marduk4all/compressed-pdf/releases/latest)
-[![CI](https://github.com/Marduk4all/compressed-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/Marduk4all/compressed-pdf/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Marduk4all/tiu-compressed-pdf)](https://github.com/Marduk4all/tiu-compressed-pdf/releases/latest)
+[![CI](https://github.com/Marduk4all/tiu-compressed-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/Marduk4all/tiu-compressed-pdf/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 ![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 
 **English** · [Deutsch](README.de.md)
 
-Scanned letters, invoices and forms quickly become several megabytes per page. The usual way to shrink them – lower the resolution and save as JPEG – makes text blurry long before the file is small. Compressed PDF uses **Mixed Raster Content (MRC, ITU-T T.44)** instead: every page is analysed and split into layers.
+Scanned letters, invoices and forms quickly become several megabytes per page. The usual way to shrink them – lower the resolution and save as JPEG – makes text blurry long before the file is small. TIU Compressed PDF uses **Mixed Raster Content (MRC, ITU-T T.44)** instead: every page is analysed and split into layers.
 
 - **Text layer:** a sharp 1-bit mask at full resolution, compressed **losslessly** with JBIG2 or CCITT G4.
 - **Text colors:** black, blue ink, red stamps – kept as flat colors, no blurry edges.
@@ -18,17 +20,17 @@ Scanned letters, invoices and forms quickly become several megabytes per page. T
 The result looks like the scan, but is a fraction of the size. Your documents never leave your computer.
 
 <p align="center">
-  <img src="docs/images/comparison-en.png" alt="Comparison at the same file size of about 46 KB: original scan, the standard method (150 dpi JPEG quality 7, blurry text with block artifacts) and Compressed PDF (sharp text, clean table, colored stamp)">
+  <img src="docs/images/comparison-en.png" alt="Comparison at the same file size of about 45 KB: original scan, the standard method (150 dpi JPEG quality 6, blurry text with block artifacts) and TIU Compressed PDF (sharp text, clean table, colored stamp)">
 </p>
 
 <p align="center">
-  <img src="docs/images/gui-start-en.png" width="420" alt="Compressed PDF desktop app: large drop zone, profile selection">
-  <img src="docs/images/gui-result-en.png" width="420" alt="Compressed PDF after compressing several files: sizes before and after and the compression factor per file">
+  <img src="docs/images/gui-start-en.png" width="420" alt="TIU Compressed PDF desktop app: large drop zone, profile selection">
+  <img src="docs/images/gui-result-en.png" width="420" alt="TIU Compressed PDF after compressing several files: sizes before and after and the compression factor per file">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Marduk4all/compressed-pdf/releases/latest"><b>⬇ Download the latest version</b></a> ·
-  <a href="https://marduk4all.github.io/compressed-pdf/">Website</a> ·
+  <a href="https://github.com/Marduk4all/tiu-compressed-pdf/releases/latest"><b>⬇ Download the latest version</b></a> ·
+  <a href="https://marduk4all.github.io/tiu-compressed-pdf/">Website</a> ·
   <a href="docs/GUIDE.md">User guide</a> ·
   <a href="#quick-start">Quick start</a>
 </p>
@@ -37,12 +39,12 @@ The result looks like the scan, but is a fraction of the size. Your documents ne
 
 ## Results
 
-| Document | Original | Compressed PDF (`standard`) | Factor |
+| Document | Original | TIU Compressed PDF (`standard`) | Factor |
 |---|---|---|---|
 | Fictitious sample letter ([docs/sample](docs/sample/sample-scan.jpg)), A4, 300 dpi, color | 2.1 MB (JPEG) | 47 KB | 46× |
 | Real 9-page scanned PDF (letters, forms) with OCR text layer, 300 dpi, color | 3.0 MB | 373 KB, still searchable | 8× |
 
-At the **same file size** as Compressed PDF, the standard method only manages 150 dpi with JPEG quality 7. The usual "150 dpi, JPEG 60" preset needs **134 KB** – almost three times as much – and the text is still softer. Measured with [`compressed-pdf-eval`](#for-developers): text SSIM 0.76 (standard) vs. 0.89 (Compressed PDF).
+At the **same file size** as TIU Compressed PDF, the standard method only manages 150 dpi with JPEG quality 6. The usual "150 dpi, JPEG 60" preset needs **134 KB** – almost three times as much – and the text is still softer. Measured with [`tiu-compressed-pdf-eval`](#for-developers): text SSIM 0.75 (standard) vs. 0.89 (TIU Compressed PDF).
 
 ## Use cases
 
@@ -75,7 +77,7 @@ At the **same file size** as Compressed PDF, the standard method only manages 15
 
 ## Quick start
 
-1. [Download](https://github.com/Marduk4all/compressed-pdf/releases/latest) the archive for your system and unpack it. On macOS, move **Compressed PDF.app** to Applications and allow it once, see [macOS: first start](#macos-first-start).
+1. [Download](https://github.com/Marduk4all/tiu-compressed-pdf/releases/latest) the archive for your system and unpack it. On macOS, move **TIU Compressed PDF.app** to Applications and allow it once, see [macOS: first start](#macos-first-start).
 2. Drag PDFs, images or folders onto the window (or onto the app icon), or click **Load files …**.
 3. Done: `letter.pdf` becomes `letter-compressed.pdf` in the same folder.
 
@@ -91,22 +93,22 @@ At the **same file size** as Compressed PDF, the standard method only manages 15
 
 The apps are not notarized by Apple (no paid developer signature), so macOS blocks them the first time. Allow the app once, either way:
 
-- **System Settings** (macOS 15 and later): open the app and close the warning with *Done*. Then go to *System Settings → Privacy & Security*, click *Open Anyway* next to the message about Compressed PDF and confirm with your password or Touch ID. On macOS 14 and earlier: right-click the app → *Open* → *Open*.
+- **System Settings** (macOS 15 and later): open the app and close the warning with *Done*. Then go to *System Settings → Privacy & Security*, click *Open Anyway* next to the message about TIU Compressed PDF and confirm with your password or Touch ID. On macOS 14 and earlier: right-click the app → *Open* → *Open*.
 - **Terminal:** remove the quarantine flag:
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"
-xattr -d com.apple.quarantine ./compressed-pdf      # command-line tool, in the unpacked folder
+xattr -dr com.apple.quarantine "/Applications/TIU Compressed PDF.app"
+xattr -d com.apple.quarantine ./tiu-compressed-pdf      # command-line tool, in the unpacked folder
 ```
 
 ### Command line
 
 ```bash
-compressed-pdf compress scan.pdf                    # → scan-compressed.pdf
-compressed-pdf compress -p ultra *.jpg              # stronger compression, many files
-compressed-pdf compress letter.tif -o small.pdf     # choose the output file
-compressed-pdf dump-config standard > my.toml       # all parameters as TOML
-compressed-pdf compress -c my.toml scan.png --debug-dir debug/   # own settings + intermediate images
+tiu-compressed-pdf compress scan.pdf                    # → scan-compressed.pdf
+tiu-compressed-pdf compress -p ultra *.jpg              # stronger compression, many files
+tiu-compressed-pdf compress letter.tif -o small.pdf     # choose the output file
+tiu-compressed-pdf dump-config standard > my.toml       # all parameters as TOML
+tiu-compressed-pdf compress -c my.toml scan.png --debug-dir debug/   # own settings + intermediate images
 ```
 
 ## How it works
@@ -122,15 +124,15 @@ Details, parameters and measurements: [ALGORITHMS.md](ALGORITHMS.md) · architec
 
 ## FAQ
 
-**Is this just lowering the resolution?** No. Lowering the resolution blurs text. Compressed PDF keeps text at full resolution in a lossless layer and only reduces what the eye doesn't need sharp: paper and photos.
+**Is this just lowering the resolution?** No. Lowering the resolution blurs text. TIU Compressed PDF keeps text at full resolution in a lossless layer and only reduces what the eye doesn't need sharp: paper and photos.
 
 **Will numbers be changed, like with some JBIG2 scanners?** No. The text layer is lossless; there is no pattern matching that could replace a 6 with an 8.
 
-**Is the result searchable?** Yes, if the input PDF already has a text layer (OCR from your scanner or scan software): it is carried over invisibly, so you can search and copy text in any PDF viewer. Compressed PDF has no OCR of its own, so JPEG, PNG and TIFF inputs stay image-only.
+**Is the result searchable?** Yes, if the input PDF already has a text layer (OCR from your scanner or scan software): it is carried over invisibly, so you can search and copy text in any PDF viewer. TIU Compressed PDF has no OCR of its own, so JPEG, PNG and TIFF inputs stay image-only.
 
 **Which PDFs can be compressed?** Scanned PDFs, where each page is an image, shrink a lot. Digitally created PDFs keep their text, fonts and vector graphics; only images (reduced to the profile's resolution) and the way data is stored are optimized, so the gain is usually modest. In mixed documents the scan pages are rebuilt. Digitally signed or encrypted digital PDFs are left alone, as are files that would not get smaller. Scans that are already MRC-compressed are reported and skipped.
 
-**macOS says the app can't be opened?** It is not notarized by Apple. Allow it once in System Settings → Privacy & Security → *Open Anyway*, or run `xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"`. Details: [macOS: first start](#macos-first-start).
+**macOS says the app can't be opened?** It is not notarized by Apple. Allow it once in System Settings → Privacy & Security → *Open Anyway*, or run `xattr -dr com.apple.quarantine "/Applications/TIU Compressed PDF.app"`. Details: [macOS: first start](#macos-first-start).
 
 **Does it run offline?** Yes, completely. No account, no upload, no telemetry.
 
@@ -139,14 +141,14 @@ Details, parameters and measurements: [ALGORITHMS.md](ALGORITHMS.md) · architec
 ```bash
 cargo build --release
 cargo test --workspace
-cargo run --release -p compressed-pdf-eval -- run my-scans/ -p standard -o results/base   # size, PSNR, SSIM per page
-cargo run --release -p compressed-pdf-eval -- ab results/base results/new                 # A/B report
+cargo run --release -p tiu-compressed-pdf-eval -- run my-scans/ -p standard -o results/base   # size, PSNR, SSIM per page
+cargo run --release -p tiu-compressed-pdf-eval -- ab results/base results/new                 # A/B report
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Plan and design decisions (German): [PLAN.md](PLAN.md), [docs/adr](docs/adr/).
 
 ## License
 
-Compressed PDF is free software, dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), for personal and commercial use. Third-party licenses: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). This software is based in part on the work of the Independent JPEG Group.
+TIU Compressed PDF is free software, dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), for personal and commercial use. Third-party licenses: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). This software is based in part on the work of the Independent JPEG Group.
 
-More projects by the same author: [Leveled Audio](https://marduk4all.github.io/leveled-audio/) · [TIU Audio Ducker](https://marduk4all.github.io/tiu-audio-ducker/) · [Compressed JPG](https://marduk4all.github.io/compressed-jpg/)
+More projects by the same author: [TIU Audio Leveler](https://marduk4all.github.io/tiu-audio-leveler/) · [TIU Audio Ducker](https://marduk4all.github.io/tiu-audio-ducker/) · [Compressed JPG](https://marduk4all.github.io/compressed-jpg/)

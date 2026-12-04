@@ -1,26 +1,26 @@
-# Compressed PDF – Bedienungsanleitung
+# TIU Compressed PDF – Bedienungsanleitung
 
 [English](GUIDE.md)
 
 ## Installation
 
-Lade das Archiv für dein System von der [Release-Seite](https://github.com/Marduk4all/compressed-pdf/releases/latest) und entpacke es.
+Lade das Archiv für dein System von der [Release-Seite](https://github.com/Marduk4all/tiu-compressed-pdf/releases/latest) und entpacke es.
 
-- **macOS:** **Compressed PDF.app** in den Programme-Ordner ziehen. Beim ersten Start blockiert macOS es, weil es nicht notarisiert ist – siehe [macOS: App beim ersten Start freigeben](#macos-app-beim-ersten-start-freigeben).
-- **Windows:** `compressed-pdf-gui.exe` starten. Warnt SmartScreen, **Weitere Informationen → Trotzdem ausführen** wählen.
-- **Linux:** `compressed-pdf-gui` starten oder aus dem Quellcode `scripts/linux-desktop.sh` ausführen, um einen Startmenü-Eintrag mit Icon zu erhalten.
+- **macOS:** **TIU Compressed PDF.app** in den Programme-Ordner ziehen. Beim ersten Start blockiert macOS es, weil es nicht notarisiert ist – siehe [macOS: App beim ersten Start freigeben](#macos-app-beim-ersten-start-freigeben).
+- **Windows:** `tiu-compressed-pdf-gui.exe` starten. Warnt SmartScreen, **Weitere Informationen → Trotzdem ausführen** wählen.
+- **Linux:** `tiu-compressed-pdf-gui` starten oder aus dem Quellcode `scripts/linux-desktop.sh` ausführen, um einen Startmenü-Eintrag mit Icon zu erhalten.
 
-Das Kommandozeilenwerkzeug `compressed-pdf` liegt jedem Archiv bei.
+Das Kommandozeilenwerkzeug `tiu-compressed-pdf` liegt jedem Archiv bei.
 
 ### macOS: App beim ersten Start freigeben
 
-Compressed PDF ist kostenlos und wird auf GitHub automatisch aus dem öffentlichen Quellcode gebaut. Die Programme haben keine kostenpflichtige Apple-Entwicklersignatur (Developer ID) und sind nicht von Apple notarisiert. Deshalb blockiert macOS sie beim ersten Start mit einer Meldung wie *„Apple konnte nicht überprüfen, ob „Compressed PDF“ frei von Schadsoftware ist“* und markiert alles, was aus dem Internet geladen wurde, mit einer Quarantäne-Markierung. Freigeben musst du die App nur einmal, danach startet sie normal. Den Download kannst du vorher mit `SHA256SUMS.txt` prüfen.
+TIU Compressed PDF ist kostenlos und wird auf GitHub automatisch aus dem öffentlichen Quellcode gebaut. Die Programme haben keine kostenpflichtige Apple-Entwicklersignatur (Developer ID) und sind nicht von Apple notarisiert. Deshalb blockiert macOS sie beim ersten Start mit einer Meldung wie *„Apple konnte nicht überprüfen, ob „TIU Compressed PDF“ frei von Schadsoftware ist“* und markiert alles, was aus dem Internet geladen wurde, mit einer Quarantäne-Markierung. Freigeben musst du die App nur einmal, danach startet sie normal. Den Download kannst du vorher mit `SHA256SUMS.txt` prüfen.
 
 **Weg 1 – Systemeinstellungen (ohne Terminal):**
 
-1. `Compressed PDF.app` in den Ordner Programme ziehen und per Doppelklick starten. Die Warnung mit **Fertig** schließen (nicht *In den Papierkorb legen*).
+1. `TIU Compressed PDF.app` in den Ordner Programme ziehen und per Doppelklick starten. Die Warnung mit **Fertig** schließen (nicht *In den Papierkorb legen*).
 2. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen und nach unten zu **Sicherheit** scrollen.
-3. Neben *„Compressed PDF“ wurde blockiert …* auf **Dennoch öffnen** klicken und mit Passwort oder Touch ID bestätigen.
+3. Neben *„TIU Compressed PDF“ wurde blockiert …* auf **Dennoch öffnen** klicken und mit Passwort oder Touch ID bestätigen.
 4. Im nächsten Dialog noch einmal **Dennoch öffnen** wählen. Ab jetzt startet die App per Doppelklick.
 
 Bis macOS 14 Sonoma geht es schneller: Die App mit gedrückter ctrl-Taste anklicken (Rechtsklick) → **Öffnen** → **Öffnen**.
@@ -29,12 +29,12 @@ Bis macOS 14 Sonoma geht es schneller: Die App mit gedrückter ctrl-Taste anklic
 
 ```bash
 # App im Ordner Programme
-xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"
+xattr -dr com.apple.quarantine "/Applications/TIU Compressed PDF.app"
 # Kommandozeilenprogramm, im entpackten Ordner
-xattr -d com.apple.quarantine ./compressed-pdf
+xattr -d com.apple.quarantine ./tiu-compressed-pdf
 ```
 
-Tipp: `xattr -dr com.apple.quarantine ` (mit Leerzeichen am Ende) eintippen und die App aus dem Finder ins Terminalfenster ziehen – der Pfad wird eingesetzt. `xattr -l "/Applications/Compressed PDF.app"` zeigt, ob die Markierung weg ist.
+Tipp: `xattr -dr com.apple.quarantine ` (mit Leerzeichen am Ende) eintippen und die App aus dem Finder ins Terminalfenster ziehen – der Pfad wird eingesetzt. `xattr -l "/Applications/TIU Compressed PDF.app"` zeigt, ob die Markierung weg ist.
 
 ## Programmoberfläche
 
@@ -57,20 +57,20 @@ Tipp: `xattr -dr com.apple.quarantine ` (mit Leerzeichen am Ende) eintippen und 
 
 - **Alle Parameter …** öffnet jede Einstellung des Profils. Verfahren werden aus Listen gewählt, ihre Details als kurzer JSON-Text, z. B. `{"quality": 30}` für das Hintergrund-JPEG. **Übernehmen** prüft die Einstellungen zuerst und speichert sie; sie gelten auch nach einem Neustart. Einstellungen lassen sich als TOML-Datei speichern und laden.
 
-Gespeichert wird in `~/Library/Application Support/compressed-pdf/settings.toml` (macOS), `~/.config/compressed-pdf/settings.toml` (Linux) bzw. `%APPDATA%\compressed-pdf\settings.toml` (Windows).
+Gespeichert wird in `~/Library/Application Support/tiu-compressed-pdf/settings.toml` (macOS), `~/.config/tiu-compressed-pdf/settings.toml` (Linux) bzw. `%APPDATA%\tiu-compressed-pdf\settings.toml` (Windows).
 
 ## Kommandozeile
 
 ```bash
-compressed-pdf compress scan.pdf                       # → scan-compressed.pdf
-compressed-pdf compress -p smallest a.jpg b.png c.tif  # mehrere Dateien
-compressed-pdf compress scan.pdf -o klein.pdf          # Ausgabedatei (nur bei einer Eingabe)
-compressed-pdf compress -j 4 *.pdf                     # 4 Threads
-compressed-pdf compress --json scan.pdf                # Bericht je Datei als JSON
-compressed-pdf dump-config standard > meins.toml       # alle Parameter
-compressed-pdf compress -c meins.toml scan.pdf         # eigene Einstellungen
-compressed-pdf compress scan.jpg --debug-dir debug/    # Zwischenbilder (Maske, Hintergrund, Vordergrund)
-compressed-pdf list-stages                             # verfügbare Verfahren je Stufe
+tiu-compressed-pdf compress scan.pdf                       # → scan-compressed.pdf
+tiu-compressed-pdf compress -p smallest a.jpg b.png c.tif  # mehrere Dateien
+tiu-compressed-pdf compress scan.pdf -o klein.pdf          # Ausgabedatei (nur bei einer Eingabe)
+tiu-compressed-pdf compress -j 4 *.pdf                     # 4 Threads
+tiu-compressed-pdf compress --json scan.pdf                # Bericht je Datei als JSON
+tiu-compressed-pdf dump-config standard > meins.toml       # alle Parameter
+tiu-compressed-pdf compress -c meins.toml scan.pdf         # eigene Einstellungen
+tiu-compressed-pdf compress scan.jpg --debug-dir debug/    # Zwischenbilder (Maske, Hintergrund, Vordergrund)
+tiu-compressed-pdf list-stages                             # verfügbare Verfahren je Stufe
 ```
 
 Rückgabewert: 0 = alles in Ordnung, 1 = mindestens eine Datei oder Seite fehlgeschlagen, 2 = Bedienfehler.

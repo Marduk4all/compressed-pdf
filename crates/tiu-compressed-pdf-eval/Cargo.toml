@@ -1,0 +1,32 @@
+[package]
+name = "tiu-compressed-pdf-eval"
+description = "Evaluation harness: reconstruction, quality metrics, A/B reports, regression checks."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+tiu-compressed-pdf-core.workspace = true
+tiu-compressed-pdf-codecs.workspace = true
+tiu-compressed-pdf-io.workspace = true
+tiu-compressed-pdf-pdf.workspace = true
+tiu-compressed-pdf-engine.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+rayon.workspace = true
+
+[[bin]]
+name = "tiu-compressed-pdf-eval"
+path = "src/main.rs"
+
+
+[dev-dependencies]
+png.workspace = true
+
+[lints]
+workspace = true

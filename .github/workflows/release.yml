@@ -2,13 +2,13 @@ name: Release
 
 # Baut die Release-Programme für macOS, Windows und Linux, prüft, dass sie ohne
 # Zusatzinstallation laufen, und hängt sie mit SHA256-Summen an ein GitHub-Release.
-# Vorlage: release.yml aus Leveled Audio / TIU Audio Ducker.
+# Vorlage: release.yml aus TIU Audio Leveler / TIU Audio Ducker.
 #
-#   compressed-pdf-<ver>-macos.tar.gz               Universal (Apple Silicon + Intel), mit App
-#   compressed-pdf-<ver>-windows-x64.zip            Kommandozeile + GUI
-#   compressed-pdf-<ver>-windows-arm64.zip          Kommandozeile + GUI (Windows auf ARM)
-#   compressed-pdf-<ver>-linux-x64.tar.gz           Kommandozeile + GUI (glibc, Desktop)
-#   compressed-pdf-<ver>-linux-x64-cli-only.tar.gz  nur Kommandozeile, statisch (musl)
+#   tiu-compressed-pdf-<ver>-macos.tar.gz               Universal (Apple Silicon + Intel), mit App
+#   tiu-compressed-pdf-<ver>-windows-x64.zip            Kommandozeile + GUI
+#   tiu-compressed-pdf-<ver>-windows-arm64.zip          Kommandozeile + GUI (Windows auf ARM)
+#   tiu-compressed-pdf-<ver>-linux-x64.tar.gz           Kommandozeile + GUI (glibc, Desktop)
+#   tiu-compressed-pdf-<ver>-linux-x64-cli-only.tar.gz  nur Kommandozeile, statisch (musl)
 #
 # Auslöser: ein Tag `v*` (z. B. `git tag v0.1.0 && git push origin v0.1.0`) oder manuell.
 
@@ -49,14 +49,14 @@ jobs:
         shell: bash
         run: |
           case "${{ matrix.target }}" in
-            *musl) pkgs="-p compressed-pdf-cli" ;;
-            *) pkgs="-p compressed-pdf-cli -p compressed-pdf-gui" ;;
+            *musl) pkgs="-p tiu-compressed-pdf-cli" ;;
+            *) pkgs="-p tiu-compressed-pdf-cli -p tiu-compressed-pdf-gui" ;;
           esac
           cargo build --release --locked --target ${{ matrix.target }} $pkgs
       - name: Prüfen (Linux statisch gelinkt)
         if: contains(matrix.target, 'musl')
         run: |
-          bin=target/${{ matrix.target }}/release/compressed-pdf
+          bin=target/${{ matrix.target }}/release/tiu-compressed-pdf
           out=$(ldd "$bin" 2>&1 || true); echo "$out"
           echo "$out" | grep -Eq "statically linked|not a dynamic executable"
           "$bin" --version
@@ -66,7 +66,7 @@ jobs:
         run: |
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
-          foreach ($b in @("compressed-pdf.exe", "compressed-pdf-gui.exe")) {
+          foreach ($b in @("tiu-compressed-pdf.exe", "tiu-compressed-pdf-gui.exe")) {
             $deps = & $dumpbin /dependents "target/${{ matrix.target }}/release/$b" | Out-String
             if ($deps -match '(?i)vcruntime|msvcp|ucrtbase|api-ms-win-crt') { throw "${b}: dynamische C-Laufzeit gefunden" }
           }
@@ -75,14 +75,14 @@ jobs:
         shell: bash
         run: |
           ver=${GITHUB_REF_NAME#v}; [ "$GITHUB_REF_TYPE" = "tag" ] || ver=dev
-          name=compressed-pdf-$ver-${{ matrix.asset }}
+          name=tiu-compressed-pdf-$ver-${{ matrix.asset }}
           mkdir -p "dist/$name"
           x=""; [[ "${{ matrix.target }}" == *windows* ]] && x=.exe
-          for b in compressed-pdf compressed-pdf-gui; do
+          for b in tiu-compressed-pdf tiu-compressed-pdf-gui; do
             f="target/${{ matrix.target }}/release/$b$x"; [ -f "$f" ] && cp "$f" "dist/$name/"
           done
           cp README.md README.de.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.txt docs/GUIDE.md docs/ANLEITUNG.md "dist/$name/"
-          [ -f "dist/$name/compressed-pdf-gui$x" ] && cp -r licenses "dist/$name/"
+          [ -f "dist/$name/tiu-compressed-pdf-gui$x" ] && cp -r licenses "dist/$name/"
           if [[ "${{ matrix.target }}" == *linux-gnu* ]]; then mkdir -p "dist/$name/scripts" && cp scripts/linux-desktop.sh "dist/$name/scripts/" && mkdir -p "dist/$name/assets" && cp assets/icon-256.png "dist/$name/assets/"; fi
           cd dist
           if [[ "${{ matrix.target }}" == *windows* ]]; then 7z a "$name.zip" "$name" > /dev/null; else tar czf "$name.tar.gz" "$name"; fi
@@ -97,8 +97,8 @@ jobs:
         with:
           name: bin-${{ matrix.target }}
           path: |
-            target/${{ matrix.target }}/release/compressed-pdf
-            target/${{ matrix.target }}/release/compressed-pdf-gui
+            target/${{ matrix.target }}/release/tiu-compressed-pdf
+            target/${{ matrix.target }}/release/tiu-compressed-pdf-gui
 
   universal:
     name: macOS Universal
@@ -114,16 +114,16 @@ jobs:
       - name: lipo und App
         run: |
           ver=${GITHUB_REF_NAME#v}; [ "$GITHUB_REF_TYPE" = "tag" ] || ver=dev
-          name=compressed-pdf-$ver-macos
+          name=tiu-compressed-pdf-$ver-macos
           mkdir -p "dist/$name"
-          for b in compressed-pdf compressed-pdf-gui; do
+          for b in tiu-compressed-pdf tiu-compressed-pdf-gui; do
             lipo -create -output "dist/$name/$b" bin-aarch64-apple-darwin/$b bin-x86_64-apple-darwin/$b
             chmod +x "dist/$name/$b"; lipo -info "dist/$name/$b"
           done
-          "dist/$name/compressed-pdf" --version
+          "dist/$name/tiu-compressed-pdf" --version
           cp README.md README.de.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.txt docs/GUIDE.md docs/ANLEITUNG.md "dist/$name/"
           cp -r licenses "dist/$name/"
-          scripts/macos-app.sh "dist/$name/compressed-pdf-gui" "dist/$name"
+          scripts/macos-app.sh "dist/$name/tiu-compressed-pdf-gui" "dist/$name"
           cd dist && tar czf "$name.tar.gz" "$name" && rm -r "$name"
       - uses: actions/upload-artifact@v4
         with:
@@ -146,8 +146,8 @@ jobs:
       - name: SHA256-Summen
         run: |
           cd dist
-          rm -f compressed-pdf compressed-pdf-gui
-          sha256sum compressed-pdf-* > SHA256SUMS.txt
+          rm -f tiu-compressed-pdf tiu-compressed-pdf-gui
+          sha256sum tiu-compressed-pdf-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Release anlegen
         env:
@@ -155,5 +155,5 @@ jobs:
         run: |
           notes=(--generate-notes)
           [ -f "docs/releases/$GITHUB_REF_NAME.md" ] && notes=(--notes-file "docs/releases/$GITHUB_REF_NAME.md")
-          gh release create "$GITHUB_REF_NAME" dist/compressed-pdf-* dist/SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --title "Compressed PDF $GITHUB_REF_NAME" "${notes[@]}"
+          gh release create "$GITHUB_REF_NAME" dist/tiu-compressed-pdf-* dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "TIU Compressed PDF $GITHUB_REF_NAME" "${notes[@]}"

@@ -1,0 +1,32 @@
+[package]
+name = "tiu-compressed-pdf-engine"
+description = "Facade: registers all stages, profiles, file and batch processing."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+tiu-compressed-pdf-core.workspace = true
+tiu-compressed-pdf-segment.workspace = true
+tiu-compressed-pdf-codecs.workspace = true
+tiu-compressed-pdf-io.workspace = true
+tiu-compressed-pdf-pdf.workspace = true
+rayon.workspace = true
+png.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+log.workspace = true
+miniz_oxide.workspace = true
+
+[dev-dependencies]
+tiff.workspace = true
+insta.workspace = true
+lopdf.workspace = true
+
+[lints]
+workspace = true

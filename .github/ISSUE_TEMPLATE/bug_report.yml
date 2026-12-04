@@ -20,7 +20,7 @@ body:
       label: Steps to reproduce
       description: The command you ran, or the clicks in the app.
       placeholder: |
-        compressed-pdf compress scan.pdf -p standard
+        tiu-compressed-pdf compress scan.pdf -p standard
   - type: dropdown
     id: interface
     attributes:
@@ -35,7 +35,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: "`compressed-pdf --version`, or the release you downloaded"
+      description: "`tiu-compressed-pdf --version`, or the release you downloaded"
       placeholder: "0.3.0"
     validations:
       required: true

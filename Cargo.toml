@@ -3,20 +3,20 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-authors = ["The Compressed PDF authors"]
-repository = "https://github.com/Marduk4all/compressed-pdf"
-homepage = "https://marduk4all.github.io/compressed-pdf/"
+authors = ["The TIU Compressed PDF authors"]
+repository = "https://github.com/Marduk4all/tiu-compressed-pdf"
+homepage = "https://marduk4all.github.io/tiu-compressed-pdf/"
 
 [workspace.dependencies]
-compressed-pdf-core = { path = "crates/compressed-pdf-core" }
-compressed-pdf-segment = { path = "crates/compressed-pdf-segment" }
-compressed-pdf-codecs = { path = "crates/compressed-pdf-codecs" }
-compressed-pdf-io = { path = "crates/compressed-pdf-io" }
-compressed-pdf-pdf = { path = "crates/compressed-pdf-pdf" }
-compressed-pdf-engine = { path = "crates/compressed-pdf-engine" }
+tiu-compressed-pdf-core = { path = "crates/tiu-compressed-pdf-core" }
+tiu-compressed-pdf-segment = { path = "crates/tiu-compressed-pdf-segment" }
+tiu-compressed-pdf-codecs = { path = "crates/tiu-compressed-pdf-codecs" }
+tiu-compressed-pdf-io = { path = "crates/tiu-compressed-pdf-io" }
+tiu-compressed-pdf-pdf = { path = "crates/tiu-compressed-pdf-pdf" }
+tiu-compressed-pdf-engine = { path = "crates/tiu-compressed-pdf-engine" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "1.2"

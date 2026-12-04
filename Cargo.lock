@@ -859,131 +859,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "compressed-pdf-cli"
-version = "0.3.0"
-dependencies = [
- "clap",
- "compressed-pdf-core",
- "compressed-pdf-engine",
- "env_logger",
- "log",
- "rayon",
- "serde_json",
-]
-
-[[package]]
-name = "compressed-pdf-codecs"
-version = "0.3.0"
-dependencies = [
- "compressed-pdf-core",
- "fax 0.3.0",
- "hayro-jbig2",
- "jpeg-encoder",
- "miniz_oxide 0.9.1",
- "proptest",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "compressed-pdf-core"
-version = "0.3.0"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "toml",
-]
-
-[[package]]
-name = "compressed-pdf-engine"
-version = "0.3.0"
-dependencies = [
- "compressed-pdf-codecs",
- "compressed-pdf-core",
- "compressed-pdf-io",
- "compressed-pdf-pdf",
- "compressed-pdf-segment",
- "insta",
- "log",
- "lopdf",
- "miniz_oxide 0.9.1",
- "png",
- "rayon",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tiff",
-]
-
-[[package]]
-name = "compressed-pdf-eval"
-version = "0.3.0"
-dependencies = [
- "clap",
- "compressed-pdf-codecs",
- "compressed-pdf-core",
- "compressed-pdf-engine",
- "compressed-pdf-io",
- "compressed-pdf-pdf",
- "png",
- "rayon",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "compressed-pdf-gui"
-version = "0.3.0"
-dependencies = [
- "compressed-pdf-core",
- "compressed-pdf-engine",
- "eframe",
- "egui_kittest",
- "log",
- "objc2 0.5.3",
- "objc2-app-kit 0.2.2",
- "objc2-foundation 0.2.2",
- "rfd",
- "serde_json",
-]
-
-[[package]]
-name = "compressed-pdf-io"
-version = "0.3.0"
-dependencies = [
- "compressed-pdf-codecs",
- "compressed-pdf-core",
- "compressed-pdf-pdf",
- "jpeg-decoder",
- "jpeg-encoder",
- "lopdf",
- "miniz_oxide 0.9.1",
- "png",
- "tiff",
-]
-
-[[package]]
-name = "compressed-pdf-pdf"
-version = "0.3.0"
-dependencies = [
- "compressed-pdf-core",
- "lopdf",
- "miniz_oxide 0.9.1",
- "sha2",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "compressed-pdf-segment"
-version = "0.3.0"
-dependencies = [
- "compressed-pdf-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "concurrent-queue"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3984,6 +3859,131 @@ name = "tinyvec"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
+name = "tiu-compressed-pdf-cli"
+version = "0.4.0"
+dependencies = [
+ "clap",
+ "env_logger",
+ "log",
+ "rayon",
+ "serde_json",
+ "tiu-compressed-pdf-core",
+ "tiu-compressed-pdf-engine",
+]
+
+[[package]]
+name = "tiu-compressed-pdf-codecs"
+version = "0.4.0"
+dependencies = [
+ "fax 0.3.0",
+ "hayro-jbig2",
+ "jpeg-encoder",
+ "miniz_oxide 0.9.1",
+ "proptest",
+ "serde",
+ "serde_json",
+ "tiu-compressed-pdf-core",
+]
+
+[[package]]
+name = "tiu-compressed-pdf-core"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "tiu-compressed-pdf-engine"
+version = "0.4.0"
+dependencies = [
+ "insta",
+ "log",
+ "lopdf",
+ "miniz_oxide 0.9.1",
+ "png",
+ "rayon",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tiff",
+ "tiu-compressed-pdf-codecs",
+ "tiu-compressed-pdf-core",
+ "tiu-compressed-pdf-io",
+ "tiu-compressed-pdf-pdf",
+ "tiu-compressed-pdf-segment",
+]
+
+[[package]]
+name = "tiu-compressed-pdf-eval"
+version = "0.4.0"
+dependencies = [
+ "clap",
+ "png",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tiu-compressed-pdf-codecs",
+ "tiu-compressed-pdf-core",
+ "tiu-compressed-pdf-engine",
+ "tiu-compressed-pdf-io",
+ "tiu-compressed-pdf-pdf",
+]
+
+[[package]]
+name = "tiu-compressed-pdf-gui"
+version = "0.4.0"
+dependencies = [
+ "eframe",
+ "egui_kittest",
+ "log",
+ "objc2 0.5.3",
+ "objc2-app-kit 0.2.2",
+ "objc2-foundation 0.2.2",
+ "rfd",
+ "serde_json",
+ "tiu-compressed-pdf-core",
+ "tiu-compressed-pdf-engine",
+]
+
+[[package]]
+name = "tiu-compressed-pdf-io"
+version = "0.4.0"
+dependencies = [
+ "jpeg-decoder",
+ "jpeg-encoder",
+ "lopdf",
+ "miniz_oxide 0.9.1",
+ "png",
+ "tiff",
+ "tiu-compressed-pdf-codecs",
+ "tiu-compressed-pdf-core",
+ "tiu-compressed-pdf-pdf",
+]
+
+[[package]]
+name = "tiu-compressed-pdf-pdf"
+version = "0.4.0"
+dependencies = [
+ "lopdf",
+ "miniz_oxide 0.9.1",
+ "sha2",
+ "thiserror 2.0.21",
+ "tiu-compressed-pdf-core",
+]
+
+[[package]]
+name = "tiu-compressed-pdf-segment"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tiu-compressed-pdf-core",
+]
 
 [[package]]
 name = "tokio"

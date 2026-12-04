@@ -1,0 +1,19 @@
+[package]
+name = "tiu-compressed-pdf-core"
+description = "Core types, stage traits, configuration and pipeline orchestration for the MRC compressor. No I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

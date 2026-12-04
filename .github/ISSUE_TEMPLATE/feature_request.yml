@@ -1,5 +1,5 @@
 name: Feature request
-description: An idea for Compressed PDF
+description: An idea for TIU Compressed PDF
 labels: ["enhancement"]
 body:
   - type: textarea
