@@ -1,5 +1,5 @@
 // Programm-Icon von Compressed PDF und die Entwürfe dazu (rot, Aufbau wie
-// Leveled Audio / Ducked Audio).
+// Leveled Audio / TIU Audio Ducker).
 //
 // Offizielles Icon (Entwurf H3, angelehnt an Compressed JPG: eine Hydraulikpresse
 // fährt auf den Schriftzug „PDF“ herunter, mit Bewegungslinien):

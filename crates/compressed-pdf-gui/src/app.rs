@@ -1,5 +1,5 @@
 //! Hauptfenster: großes Drop-Feld (bzw. „Dateien laden …“), Profilwahl,
-//! Ergebnisliste, Abbrechen. Aufbau wie Leveled Audio / Ducked Audio.
+//! Ergebnisliste, Abbrechen. Aufbau wie Leveled Audio / TIU Audio Ducker.
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};

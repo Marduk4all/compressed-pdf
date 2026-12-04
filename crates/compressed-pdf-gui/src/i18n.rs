@@ -1,4 +1,4 @@
-//! Sprache der Oberfläche (Deutsch / Englisch), umschaltbar wie bei Ducked Audio.
+//! Sprache der Oberfläche (Deutsch / Englisch), umschaltbar wie bei TIU Audio Ducker.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lang {

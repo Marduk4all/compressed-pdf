@@ -2,7 +2,7 @@
 //! Screenreader (AccessKit). egui_kittest prüft das bei jedem Schritt und bricht sonst ab.
 //! Geprüft wird in beiden Sprachen: Hauptfenster mit Ergebnisliste und der Dialog
 //! „Alle Parameter“ mit allen Gruppen aufgeklappt.
-//! Herkunft: Framework-Vorlage `vorlagen/gui/accessibility-test.rs` (aus Ducked Audio).
+//! Herkunft: Framework-Vorlage `vorlagen/gui/accessibility-test.rs` (aus TIU Audio Ducker).
 #![allow(clippy::unwrap_used)]
 
 use std::path::PathBuf;

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Baut aus der GUI ein macOS-Programm „Compressed PDF.app“ (mit Icon), das sich per
 # Doppelklick (Finder, Dock, Launchpad) ohne Terminal-Fenster starten lässt.
-# Gleicher Aufbau wie bei Leveled Audio und Ducked Audio.
+# Gleicher Aufbau wie bei Leveled Audio und TIU Audio Ducker.
 #
 # Aufruf:  scripts/macos-app.sh [GUI-Binary] [Zielordner]
 #   Default: target/release/compressed-pdf-gui  →  target/release/Compressed PDF.app

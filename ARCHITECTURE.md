@@ -21,7 +21,7 @@ compressed-pdf-cli ──┐
 | `compressed-pdf-pdf` | Streaming PDF writer (object streams, xref stream). |
 | `compressed-pdf-engine` | Registers all stages, built-in profiles (`profiles/*.toml`), `compress_file`, `compressed_path`, debug directory sink. |
 | `compressed-pdf-cli` | `compressed-pdf compress`, `compressed-pdf dump-config`, `compressed-pdf list-stages`. |
-| `compressed-pdf-gui` | eframe/egui window (red theme like Leveled/Ducked Audio): drop zone + load files (rfd), profile choice, result list, cancel, settings dialog (profile + generic editor over the config JSON, validated by building the pipeline). Worker thread + mpsc channel. |
+| `compressed-pdf-gui` | eframe/egui window (red theme like Leveled/TIU Audio Ducker): drop zone + load files (rfd), profile choice, result list, cancel, settings dialog (profile + generic editor over the config JSON, validated by building the pipeline). Worker thread + mpsc channel. |
 | `compressed-pdf-eval` | Reconstruction of output pages, PSNR/SSIM (text vs. other blocks), `compressed-pdf-eval run / ab / check`. |
 
 ## Data flow of one page

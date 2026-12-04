@@ -2,7 +2,7 @@
 
 MRC-Kompressor (Mixed Raster Content, ITU-T T.44) für gescannte Dokumente, reines Rust.
 Gesamtplan und Meilensteine: `PLAN.md`; Verfahren und Messwerte: `ALGORITHMS.md`; Aufbau: `ARCHITECTURE.md`; Entscheidungen: `docs/adr/`.
-Familie: gleicher Aufbau und gleiche GUI-Gestaltung wie Leveled Audio und Ducked Audio (rote Palette, `theme.rs`).
+Familie: gleicher Aufbau und gleiche GUI-Gestaltung wie Leveled Audio und TIU Audio Ducker (rote Palette, `theme.rs`).
 
 ## Grundsätze
 - Reines Rust, keine C/C++-Bibliotheken, keine externen Programme. Codecs (CCITT G4, JBIG2 Generic Region, PDF-Writer) selbst geschrieben. Neue Abhängigkeiten nur nach Rückfrage.

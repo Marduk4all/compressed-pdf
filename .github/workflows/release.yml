@@ -2,7 +2,7 @@ name: Release
 
 # Baut die Release-Programme für macOS, Windows und Linux, prüft, dass sie ohne
 # Zusatzinstallation laufen, und hängt sie mit SHA256-Summen an ein GitHub-Release.
-# Vorlage: release.yml aus Leveled Audio / Ducked Audio.
+# Vorlage: release.yml aus Leveled Audio / TIU Audio Ducker.
 #
 #   compressed-pdf-<ver>-macos.tar.gz               Universal (Apple Silicon + Intel), mit App
 #   compressed-pdf-<ver>-windows-x64.zip            Kommandozeile + GUI

@@ -1,5 +1,5 @@
-//! Farben und Abschnittsköpfe – gleicher Aufbau wie Leveled Audio und Ducked
-//! Audio (eigene Projekte, MIT OR Apache-2.0), hier mit roter Palette.
+//! Farben und Abschnittsköpfe – gleicher Aufbau wie Leveled Audio und TIU
+//! Audio Ducker (eigene Projekte, MIT OR Apache-2.0), hier mit roter Palette.
 
 use eframe::egui::{self, Color32, CornerRadius, Stroke, Visuals};
 

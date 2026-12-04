@@ -1,5 +1,5 @@
 # Baut und testet auf Linux, Windows und macOS und prüft, dass die Binaries
-# ohne nachzuinstallierende Laufzeiten/Bibliotheken laufen (wie Leveled Audio / Ducked Audio).
+# ohne nachzuinstallierende Laufzeiten/Bibliotheken laufen (wie Leveled Audio / TIU Audio Ducker).
 name: CI
 
 on:

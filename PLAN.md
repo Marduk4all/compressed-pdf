@@ -8,7 +8,7 @@ Dieser Plan ist das Ergebnis der Planungsphase. Es gibt noch keinen Produktivcod
 
 **Änderungen 2026-11-29 nach Readiris-Vergleich:** M3 (CCITT G4) wurde vor M2 gezogen und ist umgesetzt. Leere Seiten werden nicht durch Weiß ersetzt, sondern behalten ihren Hintergrund (Papierton, Falze, Durchscheinen); nur die Maske entfällt. Entfernen bleibt per `pdf.blank_pages = "drop"` möglich.
 
-Name: **Compressed PDF** (wie Leveled Audio / Ducked Audio). Binaries `compressed-pdf` (CLI), `compressed-pdf-gui`, `compressed-pdf-eval`.
+Name: **Compressed PDF** (wie Leveled Audio / TIU Audio Ducker). Binaries `compressed-pdf` (CLI), `compressed-pdf-gui`, `compressed-pdf-eval`.
 
 ---
 

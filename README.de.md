@@ -149,4 +149,4 @@ Siehe [CONTRIBUTING.md](CONTRIBUTING.md). Plan und Entscheidungen: [PLAN.md](PLA
 
 Compressed PDF ist freie Software, wahlweise unter [MIT](LICENSE-MIT) oder [Apache-2.0](LICENSE-APACHE), für private und kommerzielle Nutzung. Lizenzen von Drittkomponenten: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). Diese Software basiert teilweise auf der Arbeit der Independent JPEG Group.
 
-Weitere Projekte: [Leveled Audio](https://marduk4all.github.io/leveled-audio/de/) · [Ducked Audio](https://marduk4all.github.io/ducked-audio/de/) · [Compressed JPG](https://marduk4all.github.io/compressed-jpg/de/)
+Weitere Projekte: [Leveled Audio](https://marduk4all.github.io/leveled-audio/de/) · [TIU Audio Ducker](https://marduk4all.github.io/tiu-audio-ducker/de/) · [Compressed JPG](https://marduk4all.github.io/compressed-jpg/de/)

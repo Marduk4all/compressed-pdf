@@ -1,5 +1,5 @@
 // Erzeugt das Vorschaubild für geteilte Links (GitHub „Social preview“, 1280×640).
-// Aufbau wie bei Leveled Audio / Ducked Audio, rote Palette.
+// Aufbau wie bei Leveled Audio / TIU Audio Ducker, rote Palette.
 //
 // Aufruf (nur macOS):  swift scripts/social-preview.swift [Ziel.png]
 //   Default: docs/images/social-preview.png

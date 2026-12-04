@@ -1,4 +1,4 @@
-//! Screenshots der Oberfläche (Deutsch und Englisch), wie bei Ducked Audio.
+//! Screenshots der Oberfläche (Deutsch und Englisch), wie bei TIU Audio Ducker.
 //! Rendert die echte GUI ohne Fenster (egui_kittest + wgpu) und schreibt PNGs.
 //!
 //! Aufruf: cargo run --release -p compressed-pdf-gui --example screenshots -- [Zielordner]

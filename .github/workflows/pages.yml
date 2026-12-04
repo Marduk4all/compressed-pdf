@@ -34,7 +34,7 @@ jobs:
           cp assets/icon-256.png _site/images/
           cp docs/sample/sample-scan.jpg docs/images/comparison/compressed-pdf.pdf docs/images/comparison/standard.pdf _site/sample/
           touch _site/.nojekyll
-          # Stylesheet mit Version verlinken (Safari-Cache), wie bei Leveled Audio / Ducked Audio.
+          # Stylesheet mit Version verlinken (Safari-Cache), wie bei Leveled Audio / TIU Audio Ducker.
           v=${GITHUB_SHA::7}
           sed -i "s#href=\"style.css\"#href=\"style.css?v=$v\"#; s#href=\"../style.css\"#href=\"../style.css?v=$v\"#; s#src=\"app.js\"#src=\"app.js?v=$v\"#; s#src=\"../app.js\"#src=\"../app.js?v=$v\"#" _site/index.html _site/de/index.html
       - uses: actions/configure-pages@v5
