@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>try { if (/[?&]lang=de/.test(location.search)) localStorage.setItem('lang', 'de'); } catch (e) {}</script>
-  <title>Compressed PDF – intelligente MRC-Kompression für gescannte Dokumente, kostenlos und offline</title>
+  <title>Compressed PDF – Advanced Smart MRC Compression für gescannte Dokumente, kostenlos und offline</title>
   <meta name="description" content="Kostenloses Open-Source-Programm, das gescannte PDFs mit MRC-Ebenenkompression 10–50× kleiner macht: scharfer, verlustfreier Text, Farben, Stempel und Fotos bleiben. Offline für macOS, Windows, Linux.">
   <meta name="keywords" content="PDF komprimieren, PDF verkleinern, gescanntes PDF, Scan verkleinern, MRC-Kompression, Mixed Raster Content, JBIG2, CCITT G4, Dokumentenkompression, offline, Open Source">
   <link rel="canonical" href="https://marduk4all.github.io/compressed-pdf/de/">
@@ -17,7 +17,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Compressed PDF">
-  <meta property="og:title" content="Compressed PDF – intelligente MRC-Kompression für gescannte Dokumente">
+  <meta property="og:title" content="Compressed PDF – Advanced Smart MRC Compression für gescannte Dokumente">
   <meta property="og:description" content="Scans 10–50× kleiner. Text bleibt scharf, Farben und Fotos bleiben. Kostenlos, Open Source, offline. macOS, Windows, Linux.">
   <meta property="og:url" content="https://marduk4all.github.io/compressed-pdf/de/">
   <meta property="og:image" content="https://marduk4all.github.io/compressed-pdf/images/social-preview.jpg">
@@ -36,7 +36,7 @@
     "@type": "SoftwareApplication",
     "name": "Compressed PDF",
     "alternateName": "compressed-pdf",
-    "description": "Intelligente MRC-Kompression (Mixed Raster Content, ITU-T T.44) für gescannte Dokumente: verlustfreie Textebene (JBIG2/CCITT G4), Flächenfarben für Text und ein bereinigter JPEG-Hintergrund. Stapelverarbeitung, offline.",
+    "description": "Advanced Smart MRC Compression (Mixed Raster Content, ITU-T T.44) für gescannte Dokumente: verlustfreie Textebene (JBIG2/CCITT G4), Flächenfarben für Text und ein bereinigter JPEG-Hintergrund. Stapelverarbeitung, offline.",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS, Windows, Linux",
     "softwareVersion": "0.2.0",
@@ -61,9 +61,9 @@
       { "@type": "Question", "name": "Können sich Zahlen ändern, wie bei manchen JBIG2-Scannern?",
         "acceptedAnswer": { "@type": "Answer", "text": "Nein. Die Textebene ist verlustfrei; es gibt keine Mustererkennung, die eine 6 durch eine 8 ersetzen könnte." } },
       { "@type": "Question", "name": "Welche Dateien kann ich komprimieren?",
-        "acceptedAnswer": { "@type": "Answer", "text": "JPEG, PNG, TIFF (auch mehrseitig) und gescannte PDFs, bei denen jede Seite ein Bild ist. Bereits MRC-komprimierte, passwortgeschützte PDFs oder PDFs mit Vektortext werden gemeldet und übersprungen." } },
+        "acceptedAnswer": { "@type": "Answer", "text": "JPEG, PNG, TIFF (auch mehrseitig) und PDFs. Gescannte PDFs, bei denen jede Seite ein Bild ist, werden stark verkleinert. Digital erzeugte PDFs behalten Text, Schriften und Vektorgrafik; verkleinert werden nur Bilder (je nach Profil auch in der Auflösung) und die Datenspeicherung, der Gewinn ist daher meist bescheiden. In gemischten Dokumenten werden die Scanseiten neu aufgebaut. Digital signierte oder verschlüsselte digitale PDFs bleiben unangetastet, ebenso Dateien, die nicht kleiner würden. Bereits MRC-komprimierte Scans werden gemeldet und übersprungen." } },
       { "@type": "Question", "name": "Ist das Ergebnis durchsuchbar?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Ja, wenn das Eingabe-PDF schon eine Textschicht hat (OCR aus Scanner oder Scan-Software): Sie wird unsichtbar übernommen, Text lässt sich in jedem PDF-Programm suchen und kopieren. Eine eigene Texterkennung hat Compressed PDF nicht; JPEG-, PNG- und TIFF-Eingaben bleiben daher reine Bilder." } },
+        "acceptedAnswer": { "@type": "Answer", "text": "Ja, wenn das Eingabe-PDF schon Text enthält. Digitale PDFs behalten ihn; bei Scans wird eine vorhandene Textschicht (OCR aus Scanner oder Scan-Software) unsichtbar übernommen, Text lässt sich in jedem PDF-Programm suchen und kopieren. Eine eigene Texterkennung hat Compressed PDF nicht; JPEG-, PNG- und TIFF-Eingaben bleiben daher reine Bilder." } },
       { "@type": "Question", "name": "Verlassen meine Dokumente meinen Rechner?",
         "acceptedAnswer": { "@type": "Answer", "text": "Nein. Alles läuft offline. Kein Konto, kein Upload, keine Telemetrie." } },
       { "@type": "Question", "name": "Ist Compressed PDF kostenlos?",
@@ -79,7 +79,7 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><img src="../images/icon-256.png" alt="" width="72" height="72"><span>Compressed PDF <small><span class="dash">– </span>Intelligente MRC-Kompression</small></span></a>
+    <a class="brand" href="./"><img src="../images/icon-256.png" alt="" width="72" height="72"><span>Compressed PDF <small><span class="dash">– </span>Advanced smart MRC compression</small></span></a>
     <nav aria-label="Hauptmenü">
       <a href="#ebenen">Verfahren</a>
       <a href="#start">Download</a>
@@ -193,7 +193,7 @@
     <h2 id="h-app">Das Programm</h2>
     <p>Dateien oder Ordner ins Fenster ziehen. Aus <code>brief.pdf</code> wird <code>brief-compressed.pdf</code> daneben, das Original bleibt unverändert.</p>
     <ul class="facts">
-      <li>Nimmt JPEG, PNG, TIFF und gescannte PDFs.</li>
+      <li>Nimmt JPEG, PNG, TIFF und PDFs, gescannt oder digital erzeugt.</li>
       <li>Eine vorhandene OCR-Textschicht bleibt durchsuchbar.</li>
       <li>Gleiche Eingabe ergibt Byte für Byte dasselbe PDF.</li>
       <li>Reines Rust, kein Ghostscript, keine Telemetrie.</li>
@@ -247,8 +247,8 @@ compressed-pdf compress -p ultra *.jpg    # stärker, viele Dateien</code></pre>
   <div class="body faq">
     <details><summary>Wird einfach nur die Auflösung verringert?</summary><p>Nein. Eine geringere Auflösung macht Text unscharf. Compressed PDF hält den Text in voller Auflösung in einer verlustfreien Ebene und reduziert nur, was das Auge nicht scharf braucht: Papier und Fotos.</p></details>
     <details><summary>Können sich Zahlen ändern, wie bei manchen JBIG2-Scannern?</summary><p>Nein. Die Textebene ist verlustfrei; es gibt keine Mustererkennung, die eine 6 durch eine 8 ersetzen könnte.</p></details>
-    <details><summary>Welche Dateien kann ich komprimieren?</summary><p>JPEG, PNG, TIFF (auch mehrseitig) und gescannte PDFs, bei denen jede Seite ein Bild ist. Bereits MRC-komprimierte, passwortgeschützte PDFs oder PDFs mit Vektortext werden gemeldet und übersprungen.</p></details>
-    <details><summary>Ist das Ergebnis durchsuchbar?</summary><p>Ja, wenn das Eingabe-PDF schon eine Textschicht hat (OCR aus Scanner oder Scan-Software): Sie wird unsichtbar übernommen, Text lässt sich in jedem PDF-Programm suchen und kopieren. Eine eigene Texterkennung hat Compressed PDF nicht; JPEG-, PNG- und TIFF-Eingaben bleiben daher reine Bilder.</p></details>
+    <details><summary>Welche Dateien kann ich komprimieren?</summary><p>JPEG, PNG, TIFF (auch mehrseitig) und PDFs. Gescannte PDFs, bei denen jede Seite ein Bild ist, werden stark verkleinert. Digital erzeugte PDFs behalten Text, Schriften und Vektorgrafik; verkleinert werden nur Bilder (je nach Profil auch in der Auflösung) und die Datenspeicherung, der Gewinn ist daher meist bescheiden. In gemischten Dokumenten werden die Scanseiten neu aufgebaut. Digital signierte oder verschlüsselte digitale PDFs bleiben unangetastet, ebenso Dateien, die nicht kleiner würden. Bereits MRC-komprimierte Scans werden gemeldet und übersprungen.</p></details>
+    <details><summary>Ist das Ergebnis durchsuchbar?</summary><p>Ja, wenn das Eingabe-PDF schon Text enthält. Digitale PDFs behalten ihn; bei Scans wird eine vorhandene Textschicht (OCR aus Scanner oder Scan-Software) unsichtbar übernommen, Text lässt sich in jedem PDF-Programm suchen und kopieren. Eine eigene Texterkennung hat Compressed PDF nicht; JPEG-, PNG- und TIFF-Eingaben bleiben daher reine Bilder.</p></details>
     <details><summary>Verlassen meine Dokumente meinen Rechner?</summary><p>Nein. Alles läuft offline. Kein Konto, kein Upload, keine Telemetrie.</p></details>
     <details><summary>Ist Compressed PDF kostenlos?</summary><p>Ja. Es ist Open Source unter MIT oder Apache-2.0, für private und kommerzielle Nutzung.</p></details>
     <details id="macos"><summary>macOS lässt die App nicht öffnen. Wie gebe ich sie frei?</summary>

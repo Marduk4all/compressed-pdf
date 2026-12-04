@@ -6,8 +6,10 @@
 //! Output is deterministic: no dates, `/ID` is a hash of the content.
 //! See ADR-0004 and ADR-0005.
 
+mod document;
 mod object;
 mod writer;
 
+pub use document::{Document, Replacement, write_document};
 pub use object::{Dict, Obj};
 pub use writer::{DocumentMeta, PdfError, PdfWriter, WriterOptions};

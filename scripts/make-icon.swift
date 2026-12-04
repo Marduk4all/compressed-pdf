@@ -1,8 +1,8 @@
 // Programm-Icon von Compressed PDF und die Entwürfe dazu (rot, Aufbau wie
 // Leveled Audio / Ducked Audio).
 //
-// Offizielles Icon (Entwurf H2 „Press, dark“: eine Hydraulikpresse drückt den
-// Schriftzug „PDF“ flach – auch bei 32 px noch erkennbar):
+// Offizielles Icon (Entwurf H3, angelehnt an Compressed JPG: eine Hydraulikpresse
+// fährt auf den Schriftzug „PDF“ herunter, mit Bewegungslinien):
 //   swift scripts/make-icon.swift --assets   → assets/icon.png (1024) und assets/icon-256.png
 // Alle Entwürfe zum Vergleich:
 //   swift scripts/make-icon.swift [Zielordner]   (Default: out/icons)
@@ -354,7 +354,8 @@ func boldXY(_ s: String, _ size: CGFloat, _ c: NSColor, center p: NSPoint, sx: C
     a.draw(at: NSPoint(x: -sz.width / 2, y: -sz.height / 2))
     cg.restoreGState()
 }
-func press(_ cg: CGContext, steel: Bool) {
+/// `drop` senkt die obere Platte (die Kolbenstange fährt entsprechend aus).
+func press(_ cg: CGContext, steel: Bool, drop: CGFloat = 0) {
     let metal = steel ? [rgb(250, 246, 246), rgb(214, 204, 206), rgb(176, 164, 167)] : [rgb(96, 30, 36), rgb(70, 18, 24), rgb(52, 12, 18)]
     func part(_ r: NSRect, _ rad: CGFloat) {
         let p = NSBezierPath(roundedRect: r, xRadius: rad, yRadius: rad)
@@ -362,12 +363,25 @@ func press(_ cg: CGContext, steel: Bool) {
         NSGradient(colors: metal)!.draw(in: p, angle: 90)
     }
     // oben: Hydraulikzylinder, Kolbenstange, Pressplatte
+    part(NSRect(x: 472, y: 200, width: 80, height: 100 + drop), 10)
     part(NSRect(x: 392, y: 118, width: 240, height: 92), 22)
-    part(NSRect(x: 472, y: 200, width: 80, height: 100), 10)
-    part(NSRect(x: 214, y: 292, width: 596, height: 74), 20)
+    part(NSRect(x: 214, y: 292 + drop, width: 596, height: 74), 20)
     // unten: Pressplatte und Sockel
     part(NSRect(x: 214, y: 660, width: 596, height: 74), 20)
     part(NSRect(x: 300, y: 726, width: 424, height: 96), 22)
+}
+/// Bewegungslinien über der oberen Platte (Platte fährt nach unten).
+func motion(_ cg: CGContext, plateTop: CGFloat) {
+    cg.saveGState()
+    cg.setLineCap(.round)
+    cg.setStrokeColor(NSColor(white: 1, alpha: 0.85).cgColor)
+    cg.setLineWidth(18)
+    for (x, len) in [(262.0, 70.0), (330.0, 46.0), (694.0, 46.0), (762.0, 70.0)] as [(CGFloat, CGFloat)] {
+        cg.move(to: CGPoint(x: x, y: plateTop - 26 - len))
+        cg.addLine(to: CGPoint(x: x, y: plateTop - 26))
+        cg.strokePath()
+    }
+    cg.restoreGState()
 }
 var hs: [(String, String, NSBitmapImageRep)] = []
 hs.append(("H1", "Press, steel", render { cg in
@@ -377,6 +391,13 @@ hs.append(("H1", "Press, steel", render { cg in
 hs.append(("H2", "Press, dark", render { cg in
     press(cg, steel: false)
     boldXY("PDF", 320, white, center: NSPoint(x: 512, y: 513), sx: 1.16, sy: 0.54)
+}))
+// H3 – wie Compressed JPG (Entwurf Q6): Schrift ungestaucht, Platte fährt herunter
+hs.append(("H3", "Pressing, motion lines", render { cg in
+    press(cg, steel: false, drop: 30)
+    motion(cg, plateTop: 292 + 30)
+    motion(cg, plateTop: 292 + 30 - 70)
+    boldXY("PDF", 352, white, center: NSPoint(x: 512, y: 517), sx: 1.0, sy: 1.0)
 }))
 do {
     let all = hs + gs.filter { $0.0 == "G2" }
@@ -407,7 +428,7 @@ do {
     for (id, _, rep) in hs { try! rep.representation(using: .png, properties: [:])!.write(to: outDir.appendingPathComponent("icon-\(id.lowercased()).png")) }
 }
 
-if assetsMode, let f2 = hs.first(where: { $0.0 == "H2" })?.2 {
+if assetsMode, let f2 = hs.first(where: { $0.0 == "H3" })?.2 {
     let assets = root.appendingPathComponent("assets")
     try! f2.representation(using: .png, properties: [:])!.write(to: assets.appendingPathComponent("icon.png"))
     // 256 px für Fenster, Website und Menüs

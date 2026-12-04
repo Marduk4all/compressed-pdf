@@ -82,14 +82,23 @@ Rückgabewert: 0 = alles in Ordnung, 1 = mindestens eine Datei oder Seite fehlge
 | JPEG | Auflösung aus JFIF oder EXIF, sonst wird 300 dpi angenommen |
 | PNG | Auflösung aus dem pHYs-Block |
 | TIFF | mehrseitig; 1 Bit, Graustufen, RGB |
-| PDF | gescannte PDFs, bei denen jede Seite ein Bild ist (JPEG, Flate oder CCITT G4); eine vorhandene Textschicht (OCR) bleibt erhalten. JBIG2-/JPEG-2000-Bilder, passwortgeschützte PDFs und Seiten mit Vektortext oder mehreren gestapelten Bildern (bereits MRC-komprimiert) werden gemeldet und übersprungen. |
+| PDF | gescannt oder digital erzeugt, siehe [PDF-Dokumente](#pdf-dokumente) |
+
+## PDF-Dokumente
+
+Was passiert, hängt vom Inhalt ab:
+
+- **Gescannte PDFs** (jede Seite ist ein Bild: JPEG, Flate oder CCITT G4) werden in Ebenen neu aufgebaut und meist stark kleiner. Eine vorhandene Textschicht (OCR) bleibt erhalten.
+- **Digital erzeugte PDFs** behalten Text, Schriften und Vektorgrafik; es wird nichts gerastert. Optimiert werden nur Bilder (größere werden auf die Auflösung des Profils verkleinert) und die Datenspeicherung. Der Gewinn ist daher meist bescheiden, besonders bei reinen Textdokumenten. Links, Lesezeichen und Formularfelder bleiben.
+- **Gemischte Dokumente** werden genauso behandelt, saubere Scanseiten darin werden in Ebenen neu aufgebaut. Auch Scans mit Anmerkungen, Lesezeichen oder Formularfeldern, gedrehte Scanseiten und Bilder, die die Seite nicht ausfüllen, zählen als gemischt.
+- **Bleiben unangetastet, mit Meldung:** digital signierte PDFs und verschlüsselte digitale PDFs (Neuschreiben würde die Signatur brechen bzw. den Schutz entfernen), PDFs, die ein Passwort verlangen, und Dateien, die nicht kleiner würden. In gescannten PDFs werden JBIG2- und JPEG-2000-Bilder sowie Seiten aus mehreren gestapelten Bildern (bereits MRC-komprimiert) nicht unterstützt.
 
 ## Tipps
 
 - **Text wirkt zu dünn oder bricht ab:** Binarisierung `sauvola` probieren (Einstellungen → binarizer), z. B. bei Schatten oder ungleichmäßiger Ausleuchtung.
 - **Ein Foto wird als Text behandelt:** gern mit den Debug-Bildern (`--debug-dir`) melden, sofern du das Dokument teilen darfst.
 - **Leere Seiten** behalten ihren Hintergrund (Papierton, Falze). Zum Entfernen unter `pdf` `blank_pages = "drop"` setzen.
-- **Durchsuchbarer Text:** Eine Textschicht (OCR) eines Eingabe-PDFs wird unsichtbar übernommen. Option `text_layer` unter `pdf`: `"keep"` (Vorgabe; lässt eingebettete Schriftprogramme weg, wo das gefahrlos geht, am kleinsten), `"keep-fonts"` (behält sie), `"drop"` (entfernt die Textschicht). Eine eigene Texterkennung gibt es nicht: Bild-Eingaben bleiben reine Bilder.
+- **Durchsuchbarer Text:** Digitale PDFs behalten ihren Text; eine Textschicht (OCR) eines gescannten PDFs wird unsichtbar übernommen. Option `text_layer` unter `pdf`, für gescannte PDFs: `"keep"` (Vorgabe; lässt eingebettete Schriftprogramme weg, wo das gefahrlos geht, am kleinsten), `"keep-fonts"` (behält sie), `"drop"` (entfernt die Textschicht). Eine eigene Texterkennung gibt es nicht: Bild-Eingaben bleiben reine Bilder.
 
 ## Datenschutz
 

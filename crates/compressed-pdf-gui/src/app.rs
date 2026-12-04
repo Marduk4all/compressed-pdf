@@ -18,7 +18,7 @@ pub const APP_NAME: &str = "Compressed PDF";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Fenstertitel: Programmname plus Verfahren, damit sofort erkennbar ist, dass
 /// nicht nur die Auflösung reduziert wird.
-pub const WINDOW_TITLE: &str = "Compressed PDF – Smart MRC Compression";
+pub const WINDOW_TITLE: &str = "Compressed PDF – Advanced Smart MRC Compression";
 /// Projekt-Website (GitHub Pages).
 pub const WEBSITE: &str = "https://marduk4all.github.io/compressed-pdf/";
 const EXTENSIONS: [&str; 6] = ["png", "jpg", "jpeg", "tif", "tiff", "pdf"];
@@ -268,8 +268,8 @@ impl App {
                     ui.add_space(2.0);
                     ui.label(
                         RichText::new(l.t(
-                            "Gescannte PDFs, PNG, JPEG, TIFF · auch ganze Ordner",
-                            "Scanned PDFs, PNG, JPEG, TIFF · whole folders too",
+                            "PDFs, PNG, JPEG, TIFF · auch ganze Ordner",
+                            "PDFs, PNG, JPEG, TIFF · whole folders too",
                         ))
                         .weak(),
                     );
@@ -617,7 +617,7 @@ impl eframe::App for App {
                             .on_hover_text(l.t("Programmversion", "Program version"));
                     });
                     ui.label(
-                        RichText::new(l.t("Intelligente MRC-Kompression", "Smart MRC compression"))
+                        RichText::new("Advanced smart MRC compression")
                             .size(15.0)
                             .strong()
                             .color(theme::ACCENT2),

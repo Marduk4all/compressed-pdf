@@ -111,3 +111,107 @@ fn garbage_is_an_error() {
     std::fs::write(&path, b"%PDF-1.4\nnot really a pdf").unwrap();
     assert!(compressed_pdf_io::open(&path, 300.0).is_err());
 }
+
+/// One-page A4 PDF with a 2×2 gray image `/Im` and a font `/F`.
+fn page_with_content(content: &str, name: &str) -> std::path::PathBuf {
+    use lopdf::{Document, Object, Stream, dictionary};
+    let mut d = Document::with_version("1.5");
+    let pages = d.new_object_id();
+    let image = d.add_object(Stream::new(
+        dictionary! {
+            "Type" => "XObject", "Subtype" => "Image", "Width" => 2, "Height" => 2,
+            "ColorSpace" => "DeviceGray", "BitsPerComponent" => 8,
+        },
+        vec![0, 255, 255, 0],
+    ));
+    let font = d.add_object(dictionary! {
+        "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica",
+    });
+    let form = d.add_object(Stream::new(
+        dictionary! { "Type" => "XObject", "Subtype" => "Form" },
+        b"BT /F 12 Tf (in a form) Tj ET".to_vec(),
+    ));
+    let content = d.add_object(Stream::new(dictionary! {}, content.as_bytes().to_vec()));
+    let page = d.add_object(dictionary! {
+        "Type" => "Page", "Parent" => pages, "Contents" => content,
+        "Resources" => dictionary! {
+            "XObject" => dictionary! { "Im" => image, "Fm" => form },
+            "Font" => dictionary! { "F" => font },
+        },
+    });
+    d.objects.insert(
+        pages,
+        Object::Dictionary(dictionary! {
+            "Type" => "Pages", "Kids" => vec![page.into()], "Count" => 1,
+            "MediaBox" => vec![0.into(), 0.into(), 595.into(), 842.into()],
+        }),
+    );
+    let root = d.add_object(dictionary! { "Type" => "Catalog", "Pages" => pages });
+    d.trailer.set("Root", root);
+    let path = tmp(name);
+    d.save(&path).unwrap();
+    path
+}
+
+fn read_first(content: &str, name: &str) -> Result<(), String> {
+    compressed_pdf_io::open(&page_with_content(content, name), 300.0)
+        .unwrap()
+        .page(0)
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+const FULL: &str = "q 595 0 0 842 0 0 cm /Im Do Q";
+
+#[test]
+fn scan_pages_are_accepted() {
+    let text = "BT /F 12 Tf (ocr) Tj ET";
+    for (i, content) in [
+        FULL.to_string(),
+        // small margin around the scan
+        "q 560 0 0 800 17 21 cm /Im Do Q".to_string(),
+        // rotated placement
+        "q 0 842 -595 0 595 0 cm /Im Do Q".to_string(),
+        // invisible OCR text over the scan, visible text hidden under it
+        format!("{FULL} 3 Tr {text}"),
+        format!("{text} {FULL}"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        assert_eq!(
+            read_first(content, &format!("ok{i}.pdf")),
+            Ok(()),
+            "{content}"
+        );
+    }
+}
+
+#[test]
+fn digital_pages_are_rejected() {
+    for (i, (content, why)) in [
+        // a logo on a page of text
+        (
+            "q 130 0 0 60 410 765 cm /Im Do Q BT /F 12 Tf (Letter) Tj ET".to_string(),
+            "covers",
+        ),
+        ("q 130 0 0 60 410 765 cm /Im Do Q".to_string(), "covers"),
+        (format!("{FULL} BT /F 12 Tf (stamp) Tj ET"), "visible text"),
+        // `q`/`Q` restore the render mode
+        (
+            format!("{FULL} q 3 Tr Q BT /F 12 Tf (x) Tj ET"),
+            "visible text",
+        ),
+        (format!("{FULL} /Fm Do"), "visible text"),
+        (
+            "BT /F 12 Tf (no image drawn) Tj ET".to_string(),
+            "not drawn",
+        ),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let err = read_first(content, &format!("bad{i}.pdf")).unwrap_err();
+        assert!(err.contains(why), "{content}: {err}");
+    }
+}

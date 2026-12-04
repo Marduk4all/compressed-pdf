@@ -60,8 +60,10 @@ their background.
 - `palette_stencil` (default): color per component = median of interior
   pixels (all 4 neighbours ink). Area-weighted histogram (16 levels) seeds up
   to `max_colors` centers ≥ `max_delta` (48, RGB distance) apart, then 3
-  k-means rounds. Components within `max_delta` of a center → stencil of that
-  color; others (≥ 0.3 mm²) → residual low-res image with its own mask.
+  k-means rounds; only components within `max_delta` move a center, so ink
+  of other colors cannot tint it. Components within `max_delta` of a center
+  (< 0.3 mm²: 1.5 ×) → stencil of that color; others → residual low-res image
+  with its own mask.
   Effect: foreground 110 KB → 14 KB on the test letter.
 - `lowres_image`: ink colors bled into the surroundings (push-pull), then
   downscaled; used with the full mask.

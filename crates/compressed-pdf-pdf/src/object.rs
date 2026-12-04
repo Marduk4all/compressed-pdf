@@ -56,6 +56,23 @@ pub fn fmt_real(v: f32) -> String {
     if s == "-0" { "0".to_string() } else { s }
 }
 
+/// Writes `/name`; one char stands for one byte.
+fn write_name(n: &str, out: &mut Vec<u8>) {
+    out.push(b'/');
+    for ch in n.chars() {
+        let c = ch as u32;
+        let b = c as u8;
+        if c > 0xFF {
+            continue;
+        }
+        if (0x21..=0x7E).contains(&b) && !b"()<>[]{}/%#".contains(&b) {
+            out.push(b);
+        } else {
+            let _ = write!(out, "#{b:02X}");
+        }
+    }
+}
+
 impl Obj {
     /// Serializes into `out`.
     pub fn write_to(&self, out: &mut Vec<u8>) {
@@ -66,21 +83,7 @@ impl Obj {
                 let _ = write!(out, "{i}");
             }
             Obj::Real(r) => out.extend_from_slice(fmt_real(*r).as_bytes()),
-            Obj::Name(n) => {
-                out.push(b'/');
-                for ch in n.chars() {
-                    let c = ch as u32;
-                    let b = c as u8;
-                    if c > 0xFF {
-                        continue;
-                    }
-                    if (0x21..=0x7E).contains(&b) && !b"()<>[]{}/%#".contains(&b) {
-                        out.push(b);
-                    } else {
-                        let _ = write!(out, "#{b:02X}");
-                    }
-                }
-            }
+            Obj::Name(n) => write_name(n, out),
             Obj::Str(s) => {
                 out.push(b'(');
                 for &c in s {
@@ -116,8 +119,7 @@ impl Obj {
             Obj::Dict(d) => {
                 out.extend_from_slice(b"<<");
                 for (k, v) in &d.0 {
-                    out.push(b'/');
-                    out.extend_from_slice(k.as_bytes());
+                    write_name(k, out);
                     out.push(b' ');
                     v.write_to(out);
                 }

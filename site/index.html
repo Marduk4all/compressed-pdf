@@ -11,7 +11,7 @@
     if ((saved || first).slice(0, 2).toLowerCase() === 'de') location.replace('de/' + location.hash);
   })();
   </script>
-  <title>Compressed PDF – smart MRC compression for scanned documents, free and offline</title>
+  <title>Compressed PDF – advanced smart MRC compression for scanned documents, free and offline</title>
   <meta name="description" content="Free, open-source app that makes scanned PDFs 10–50× smaller with MRC layer compression: sharp lossless text, kept colors, stamps and photos. Offline for macOS, Windows, Linux.">
   <meta name="keywords" content="compress PDF, reduce PDF size, scanned PDF, MRC compression, mixed raster content, JBIG2, CCITT G4, document compression, shrink scan, offline PDF compressor, open source">
   <link rel="canonical" href="https://marduk4all.github.io/compressed-pdf/">
@@ -24,7 +24,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Compressed PDF">
-  <meta property="og:title" content="Compressed PDF – smart MRC compression for scanned documents">
+  <meta property="og:title" content="Compressed PDF – advanced smart MRC compression for scanned documents">
   <meta property="og:description" content="Scanned documents 10–50× smaller. Text stays sharp, colors and photos stay. Free, open source, offline. macOS, Windows, Linux.">
   <meta property="og:url" content="https://marduk4all.github.io/compressed-pdf/">
   <meta property="og:image" content="https://marduk4all.github.io/compressed-pdf/images/social-preview.jpg">
@@ -43,7 +43,7 @@
     "@type": "SoftwareApplication",
     "name": "Compressed PDF",
     "alternateName": "compressed-pdf",
-    "description": "Smart MRC (Mixed Raster Content, ITU-T T.44) compression for scanned documents: lossless JBIG2/CCITT G4 text layer, flat text colors and an inpainted JPEG background. Batch processing, offline.",
+    "description": "Advanced smart MRC (Mixed Raster Content, ITU-T T.44) compression for scanned documents: lossless JBIG2/CCITT G4 text layer, flat text colors and an inpainted JPEG background. Batch processing, offline.",
     "applicationCategory": "UtilitiesApplication",
     "applicationSubCategory": "PDF compression",
     "operatingSystem": "macOS, Windows, Linux",
@@ -63,7 +63,8 @@
       "Text, line art, image and halftone classification",
       "Text colors kept as flat colors",
       "Inpainted background as JPEG",
-      "JPEG, PNG, TIFF and scanned PDF input",
+      "JPEG, PNG, TIFF and PDF input",
+      "Digital PDFs keep text, fonts and vector graphics; their images are optimized",
       "Existing OCR text layer kept (searchable)",
       "Five profiles and every parameter adjustable",
       "Batch processing, drag and drop onto the app icon",
@@ -95,7 +96,7 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><img src="images/icon-256.png" alt="" width="72" height="72"><span>Compressed PDF <small><span class="dash">– </span>Smart MRC compression</small></span></a>
+    <a class="brand" href="./"><img src="images/icon-256.png" alt="" width="72" height="72"><span>Compressed PDF <small><span class="dash">– </span>Advanced smart MRC compression</small></span></a>
     <nav aria-label="Main">
       <a href="#ebenen">How it works</a>
       <a href="#start">Download</a>
@@ -209,7 +210,7 @@
     <h2 id="h-app">The app</h2>
     <p>Drag files or folders onto the window. <code>letter.pdf</code> becomes <code>letter-compressed.pdf</code> next to it, and the original stays untouched.</p>
     <ul class="facts">
-      <li>Takes JPEG, PNG, TIFF and scanned PDFs.</li>
+      <li>Takes JPEG, PNG, TIFF and PDFs, scanned or digitally created.</li>
       <li>An existing OCR text layer stays searchable.</li>
       <li>The same input gives the same PDF, byte for byte.</li>
       <li>Pure Rust, no Ghostscript, no telemetry.</li>
@@ -263,8 +264,8 @@ compressed-pdf compress -p ultra *.jpg    # stronger, many files</code></pre>
   <div class="body faq">
     <details><summary>Is this just lowering the resolution?</summary><p>No. Lowering the resolution blurs text. Compressed PDF keeps text at full resolution in a lossless layer and only reduces what the eye doesn't need sharp: paper and photos.</p></details>
     <details><summary>Can numbers change, like with some JBIG2 scanners?</summary><p>No. The text layer is lossless; there is no pattern matching that could replace a 6 with an 8.</p></details>
-    <details><summary>Which files can I compress?</summary><p>JPEG, PNG, TIFF (also multi-page) and scanned PDFs where each page is an image. PDFs that are already MRC-compressed, password-protected or contain vector text are reported and skipped.</p></details>
-    <details><summary>Is the result searchable?</summary><p>Yes, if the input PDF already has a text layer (OCR from your scanner or scan software): it is carried over invisibly, so you can search and copy text in any PDF viewer. Compressed PDF has no OCR of its own, so JPEG, PNG and TIFF inputs stay image-only.</p></details>
+    <details><summary>Which files can I compress?</summary><p>JPEG, PNG, TIFF (also multi-page) and PDFs. Scanned PDFs, where each page is an image, shrink a lot. Digitally created PDFs keep their text, fonts and vector graphics; only images (reduced to the profile’s resolution) and the way data is stored are optimized, so the gain is usually modest. In mixed documents the scan pages are rebuilt. Digitally signed or encrypted digital PDFs are left alone, as are files that would not get smaller. Scans that are already MRC-compressed are reported and skipped.</p></details>
+    <details><summary>Is the result searchable?</summary><p>Yes, if the input PDF already contains text. Digital PDFs keep it; in scans, an existing text layer (OCR from your scanner or scan software) is carried over invisibly, so you can search and copy text in any PDF viewer. Compressed PDF has no OCR of its own, so JPEG, PNG and TIFF inputs stay image-only.</p></details>
     <details><summary>Do my documents leave my computer?</summary><p>No. Everything runs offline. There is no account, no upload and no telemetry.</p></details>
     <details><summary>Is Compressed PDF free?</summary><p>Yes. It is open source under MIT or Apache-2.0, for personal and commercial use.</p></details>
     <details id="macos"><summary>macOS says the app can't be opened. How do I allow it?</summary>

@@ -21,9 +21,9 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 log.workspace = true
+miniz_oxide.workspace = true
 
 [dev-dependencies]
-miniz_oxide.workspace = true
 tiff.workspace = true
 insta.workspace = true
 lopdf.workspace = true

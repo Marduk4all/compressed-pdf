@@ -1,9 +1,10 @@
 //! Image-PDF input: extracts the main raster image of each page.
 //!
 //! This is not a PDF renderer. Each page must consist of (essentially) one
-//! scanned image; other content such as an OCR text layer is ignored. The
-//! largest image XObject of the page is taken and its resolution derived
-//! from the page's MediaBox.
+//! scanned image; invisible OCR text is carried over separately. The largest
+//! image XObject of the page is taken and its resolution derived from the
+//! page's MediaBox. Pages that show something else (see `pdf_scan`) are
+//! rejected.
 //!
 //! Supported filters: DCTDecode, FlateDecode (with PNG/TIFF predictors),
 //! CCITTFaxDecode (Group 4). Color spaces: DeviceGray/RGB/CMYK, ICCBased,
@@ -14,9 +15,11 @@ use compressed_pdf_core::{InputError, Size};
 
 use lopdf::{Dictionary, Document, Object, ObjectId};
 
+use crate::pdf_scan::Placement;
+
 pub struct PdfSource {
-    doc: Document,
-    pages: Vec<ObjectId>,
+    pub(crate) doc: Document,
+    pub(crate) pages: Vec<ObjectId>,
     default_dpi: f32,
 }
 
@@ -53,7 +56,11 @@ fn num(o: &Object) -> Option<f32> {
 }
 
 /// Looks up `key` in the page or its ancestors (inheritable attributes).
-fn inherited<'a>(doc: &'a Document, mut page: &'a Dictionary, key: &[u8]) -> Option<&'a Object> {
+pub(crate) fn inherited<'a>(
+    doc: &'a Document,
+    mut page: &'a Dictionary,
+    key: &[u8],
+) -> Option<&'a Object> {
     for _ in 0..32 {
         if let Ok(v) = page.get(key) {
             return doc.dereference(v).ok().map(|(_, o)| o);
@@ -290,9 +297,192 @@ impl PageSource for PdfSource {
     }
 }
 
+/// The visible page area: CropBox clipped to the MediaBox.
+fn visible_box(doc: &Document, page: &Dictionary) -> Option<[f32; 4]> {
+    let get = |key: &[u8]| -> Option<[f32; 4]> {
+        let a = inherited(doc, page, key)?.as_array().ok()?;
+        let v: Vec<f32> = a.iter().filter_map(|o| num(deref(doc, o))).collect();
+        let [x0, y0, x1, y1]: [f32; 4] = v.try_into().ok()?;
+        Some([x0.min(x1), y0.min(y1), x0.max(x1), y0.max(y1)])
+    };
+    match (get(b"CropBox"), get(b"MediaBox")) {
+        (Some(c), Some(m)) => Some([
+            c[0].max(m[0]),
+            c[1].max(m[1]),
+            c[2].min(m[2]),
+            c[3].min(m[3]),
+        ]),
+        (_, m) => m,
+    }
+}
+
+fn check_scan(
+    doc: &Document,
+    pid: ObjectId,
+    page: &Dictionary,
+    image: ObjectId,
+) -> Result<Placement, InputError> {
+    let resources = inherited(doc, page, b"Resources").and_then(|o| o.as_dict().ok());
+    crate::pdf_scan::check(doc, pid, resources, image, visible_box(doc, page))
+}
+
 impl PdfSource {
+    /// Whether page `index` shows a scan: its largest image and where it is
+    /// drawn. Digitally created pages are an error.
+    pub(crate) fn scan_placement(&self, index: usize) -> Result<(ObjectId, Placement), InputError> {
+        let doc = &self.doc;
+        let pid = *self.pages.get(index).ok_or(InputError::PageIndex(index))?;
+        let page = doc.get_dictionary(pid).map_err(corrupt)?;
+        let images = doc.get_page_images(pid).map_err(corrupt)?;
+        let img = images
+            .iter()
+            .max_by_key(|i| (i.width * i.height, std::cmp::Reverse(i.id)))
+            .ok_or_else(|| unsupported("page contains no image"))?;
+        Ok((img.id, check_scan(doc, pid, page, img.id)?))
+    }
+
+    /// Whether page `index` is nothing but its scan, filling the page
+    /// upright: only then can it be rebuilt as a new page from the raster
+    /// alone, without losing rotation, margins or annotations.
+    pub(crate) fn is_plain_scan(&self, index: usize, placement: &Placement) -> bool {
+        let doc = &self.doc;
+        let Some(page) = self
+            .pages
+            .get(index)
+            .and_then(|&pid| doc.get_dictionary(pid).ok())
+        else {
+            return false;
+        };
+        let rotated = inherited(doc, page, b"Rotate")
+            .and_then(|o| o.as_i64().ok())
+            .is_some_and(|r| r % 360 != 0);
+        let annotated = page
+            .get(b"Annots")
+            .ok()
+            .and_then(|o| deref(doc, o).as_array().ok())
+            .is_some_and(|a| !a.is_empty());
+        let media = inherited(doc, page, b"MediaBox")
+            .and_then(|o| o.as_array().ok())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|o| num(deref(doc, o)))
+                    .collect::<Vec<_>>()
+            });
+        let fills = match (media.as_deref(), visible_box(doc, page)) {
+            // No page box: the image defines the page.
+            (None, _) => true,
+            (Some(&[x0, y0, x1, y1]), Some(visible)) => {
+                let (x, y) = (x0.min(x1), y0.min(y1));
+                let (w, h) = ((x1 - x0).abs(), (y1 - y0).abs());
+                let near = |a: f32, b: f32, size: f32| (a - b).abs() <= 0.01 * size;
+                let m = placement.matrix;
+                near(visible[0], x, w)
+                    && near(visible[1], y, h)
+                    && near(visible[2], x + w, w)
+                    && near(visible[3], y + h, h)
+                    && near(m[0], w, w)
+                    && near(m[1], 0.0, h)
+                    && near(m[2], 0.0, w)
+                    && near(m[3], h, h)
+                    && near(m[4], x, w)
+                    && near(m[5], y, h)
+            }
+            _ => false,
+        };
+        !rotated && !annotated && fills
+    }
+
+    /// Whether the document has bookmarks or form fields.
+    pub(crate) fn has_document_features(&self) -> bool {
+        let doc = &self.doc;
+        let Ok(catalog) = doc.catalog() else {
+            return false;
+        };
+        let entry = |key: &[u8], inner: &[u8]| {
+            catalog
+                .get(key)
+                .ok()
+                .and_then(|o| deref(doc, o).as_dict().ok())
+                .and_then(|d| d.get(inner).ok())
+                .map(|o| deref(doc, o))
+        };
+        entry(b"Outlines", b"First").is_some()
+            || entry(b"AcroForm", b"Fields")
+                .and_then(|o| o.as_array().ok())
+                .is_some_and(|a| !a.is_empty())
+    }
+
+    /// Decodes an image XObject that may be re-encoded in place: 8-bit gray
+    /// or RGB, Flate or JPEG, without color remapping. The flag tells whether
+    /// it is stored as JPEG.
+    pub(crate) fn decode_xobject(
+        &self,
+        id: ObjectId,
+    ) -> Option<(compressed_pdf_core::PageImage, bool)> {
+        let doc = &self.doc;
+        let s = doc.get_object(id).ok()?.as_stream().ok()?;
+        let d = &s.dict;
+        let int = |k: &[u8]| d.get(k).ok().and_then(|o| deref(doc, o).as_i64().ok());
+        let (w, h) = (int(b"Width")?, int(b"Height")?);
+        if int(b"BitsPerComponent")? != 8
+            || !(1..=30_000).contains(&w)
+            || !(1..=30_000).contains(&h)
+            || w * h > 120_000_000
+            || d.has(b"Decode")
+            || d.has(b"SMaskInData")
+            || d.get(b"ImageMask")
+                .and_then(Object::as_bool)
+                .unwrap_or(false)
+            || d.get(b"Mask")
+                .is_ok_and(|m| deref(doc, m).as_array().is_ok())
+            || d.get(b"SMask")
+                .ok()
+                .and_then(|m| deref(doc, m).as_stream().ok())
+                .is_some_and(|m| m.dict.has(b"Matte"))
+        {
+            return None;
+        }
+        let comps = match color_space(doc, d.get(b"ColorSpace").ok()?).ok()? {
+            Cs::Gray => 1,
+            Cs::Rgb => 3,
+            _ => return None,
+        };
+        let (w, h) = (w as usize, h as usize);
+        let filters = s.filters().unwrap_or_default();
+        match filters.as_slice() {
+            [] if !d.has(b"DecodeParms") => {
+                let data = s.content.get(..w * h * comps)?;
+                let img = crate::to_page_image(w as u32, h as u32, comps, data).ok()?;
+                Some((img, false))
+            }
+            [b"DCTDecode"] if !d.has(b"DecodeParms") => {
+                let img = crate::decode_jpeg(&s.content).ok()?;
+                let size = img.size();
+                (img.channels() == comps && size.width as usize == w && size.height as usize == h)
+                    .then_some((img, true))
+            }
+            [b"FlateDecode"] => {
+                let parms = match d.get(b"DecodeParms").map(|o| deref(doc, o)) {
+                    Ok(Object::Dictionary(p)) => Some(p),
+                    Ok(Object::Array(a)) => a.first().and_then(|o| deref(doc, o).as_dict().ok()),
+                    _ => None,
+                };
+                let limit = (w * comps + 1) * h + 1024;
+                let data =
+                    miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&s.content, limit)
+                        .ok()?;
+                let data = unpredict(data, parms, doc).ok()?;
+                let img =
+                    crate::to_page_image(w as u32, h as u32, comps, data.get(..w * h * comps)?)
+                        .ok()?;
+                Some((img, false))
+            }
+            _ => None,
+        }
+    }
+
     /// The page's main image (see module docs).
-    fn page_image(&mut self, index: usize) -> Result<PageInput, InputError> {
+    pub(crate) fn page_image(&mut self, index: usize) -> Result<PageInput, InputError> {
         let doc = &self.doc;
         let pid = *self.pages.get(index).ok_or(InputError::PageIndex(index))?;
         let page = doc.get_dictionary(pid).map_err(corrupt)?;
@@ -316,6 +506,7 @@ impl PdfSource {
                 "page consists of several stacked images (already MRC-compressed?)",
             ));
         }
+        check_scan(doc, pid, page, img.id)?;
         let (w, h) = (img.width as usize, img.height as usize);
         if w == 0 || h == 0 || w > 60000 || h > 60000 {
             return Err(corrupt("invalid image size"));

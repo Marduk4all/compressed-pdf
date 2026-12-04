@@ -26,8 +26,10 @@ pub enum EngineError {
     Io(#[from] std::io::Error),
     #[error("cancelled")]
     Cancelled,
-    #[error("no page could be compressed")]
-    NoPages,
+    #[error("the PDF is already compact; no output written")]
+    NotSmaller,
+    #[error("no page could be compressed ({0})")]
+    NoPages(String),
 }
 
 /// Progress notifications (sent from worker threads).
@@ -130,6 +132,10 @@ impl Engine {
     ) -> Result<FileReport, EngineError> {
         let cfg = self.pipeline.config();
         let input_bytes = std::fs::metadata(input)?.len();
+        // PDFs with digitally created pages are rewritten, not rebuilt.
+        if let Some(doc) = compressed_pdf_io::open_digital(input, cfg.working.default_dpi)? {
+            return self.compress_digital(doc, input, output, progress, cancel);
+        }
         let mut source = compressed_pdf_io::open(input, cfg.working.default_dpi)?;
         let count = source.page_count();
         progress(ProgressEvent::FileStarted {
@@ -217,7 +223,11 @@ impl Engine {
             return Err(EngineError::Cancelled);
         }
         if pages.is_empty() {
-            return Err(EngineError::NoPages);
+            let first = failed
+                .first()
+                .map(|f| format!("page {}: {}", f.page + 1, f.error))
+                .unwrap_or_else(|| "only blank pages".into());
+            return Err(EngineError::NoPages(first));
         }
 
         // Write to a temp file, then rename: never leaves a half-written PDF.

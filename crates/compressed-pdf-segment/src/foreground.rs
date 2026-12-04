@@ -61,8 +61,8 @@ pub struct PaletteParams {
     pub max_colors: usize,
     /// Max RGB distance between a component's color and its stencil color.
     pub max_delta: u32,
-    /// Components smaller than this (mm²) take the nearest color unchecked
-    /// (their color estimate is unreliable).
+    /// Components smaller than this (mm²) may be 1.5 × `max_delta` away from
+    /// their stencil color (their color estimate is unreliable).
     pub small_area_mm2: f32,
     /// Resolution of the residual color image relative to the mask.
     pub residual_scale: f32,
@@ -213,7 +213,9 @@ impl ForegroundBuilder for PaletteStencil {
                 centers.push(*c);
             }
         }
-        // Three k-means refinements (area-weighted, integer).
+        // Three k-means refinements (area-weighted, integer). Only colors a
+        // center can stand for move it: ink that ends up in the residual image
+        // would otherwise pull the stencil color away from its own ink.
         let nearest = |cs: &[[u8; 3]], c: [u8; 3]| {
             (0..cs.len())
                 .min_by_key(|&k| (dist2(cs[k], c), k))
@@ -225,10 +227,12 @@ impl ForegroundBuilder for PaletteStencil {
             for i in 0..n {
                 if weight[i] > 0 {
                     let k = nearest(&centers, colors[i]);
-                    for ch in 0..3 {
-                        sum[k][ch] += colors[i][ch] as u64 * weight[i];
+                    if dist2(centers[k], colors[i]) <= md2 {
+                        for ch in 0..3 {
+                            sum[k][ch] += colors[i][ch] as u64 * weight[i];
+                        }
+                        wsum[k] += weight[i];
                     }
-                    wsum[k] += weight[i];
                 }
             }
             for k in 0..centers.len() {
@@ -238,15 +242,19 @@ impl ForegroundBuilder for PaletteStencil {
                 }
             }
         }
-        // Assign: fitting components → stencil k, others → residual.
+        // Assign: fitting components → stencil k, others → residual. Tiny ones
+        // get more slack, but never an unrelated color (specks in gray text).
         let small = (ctx.dpi.mean() / 25.4).powi(2) * self.p.small_area_mm2;
         let mut assign = vec![usize::MAX; n]; // MAX = not ink, centers.len() = residual
         for c in comps.components.iter().filter(|c| ink(c)) {
             let i = c.id as usize;
             let k = nearest(&centers, colors[i]);
-            assign[i] = if centers.is_empty()
-                || (dist2(centers[k], colors[i]) > md2 && (c.area as f32) >= small)
-            {
+            let limit = if (c.area as f32) < small {
+                md2 * 9 / 4
+            } else {
+                md2
+            };
+            assign[i] = if centers.is_empty() || dist2(centers[k], colors[i]) > limit {
                 centers.len()
             } else {
                 k
@@ -280,5 +288,80 @@ impl ForegroundBuilder for PaletteStencil {
             );
         }
         Ok(Foreground::Layers { stencils, image })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use compressed_pdf_core::page::{ComponentClass, PageKind};
+    use compressed_pdf_core::{Bitmap, CancelToken, Dpi, NoDebug, RgbImage, Size};
+
+    const RED: [u8; 3] = [199, 68, 75];
+    const ORANGE: [u8; 3] = [226, 117, 39];
+    const GRAY: [u8; 3] = [109, 106, 111];
+
+    #[test]
+    fn unfitting_ink_neither_moves_nor_takes_a_stencil_color() {
+        let size = Size::new(400, 400);
+        // (x, y, side, color): four heavy colors fill all stencils.
+        let mut blocks = Vec::new();
+        for (row, color) in [RED, [28, 26, 29], [30, 57, 153], [17, 98, 112]]
+            .into_iter()
+            .enumerate()
+        {
+            for i in 0..4 {
+                blocks.push((10 + i * 60, 10 + row as u32 * 60, 40, color));
+            }
+        }
+        blocks.push((300, 10, 30, ORANGE)); // large, nearest to red, too far
+        blocks.push((300, 100, 4, GRAY)); // tiny, far from every color
+        blocks.push((300, 200, 4, [150, 68, 75])); // tiny, near enough to red
+        let mut img = RgbImage::new_filled(size, 255);
+        let mut mask = Bitmap::new(size);
+        for &(x0, y0, side, color) in &blocks {
+            for y in y0..y0 + side {
+                for x in x0..x0 + side {
+                    img.set_pixel(x, y, color);
+                    mask.set(x, y, true);
+                }
+            }
+        }
+        let img = PageImage::Rgb(img);
+        let mut debug = NoDebug;
+        let cancel = CancelToken::new();
+        let mut ctx = StageCtx {
+            dpi: Dpi::uniform(300.0),
+            debug: &mut debug,
+            cancel: &cancel,
+        };
+        let mut components = crate::cc::RunComponents
+            .extract(&mask, &img, &mut ctx)
+            .unwrap();
+        for c in &mut components.components {
+            c.class = ComponentClass::Text;
+        }
+        let analysis = PageAnalysis {
+            kind: PageKind::Mixed,
+            mask,
+            image_regions: Vec::new(),
+            components,
+        };
+        let builder = PaletteStencil {
+            p: PaletteParams::default(),
+        };
+        let Foreground::Layers { stencils, image } =
+            builder.build(&img, &analysis, &mut ctx).unwrap()
+        else {
+            panic!("palette_stencil returns layers");
+        };
+        let (red, _) = stencils
+            .iter()
+            .find(|(_, color)| *color == RED)
+            .expect("red stencil keeps the color of its ink");
+        let (_, residual) = image.expect("residual layer");
+        assert!(residual.get(310, 20), "orange keeps its own color");
+        assert!(residual.get(301, 101), "gray speck keeps its own color");
+        assert!(red.get(301, 201), "reddish speck joins red");
     }
 }

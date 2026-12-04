@@ -1,6 +1,6 @@
 # Compressed PDF
 
-**Smart MRC compression for scanned documents: PDFs 10–50× smaller, while text stays sharp and colors, stamps and photos are kept. Free, open source and offline.**
+**Advanced smart MRC compression for scanned documents: PDFs 10–50× smaller, while text stays sharp and colors, stamps and photos are kept. Free, open source and offline.**
 
 [![Release](https://img.shields.io/github/v/release/Marduk4all/compressed-pdf)](https://github.com/Marduk4all/compressed-pdf/releases/latest)
 [![CI](https://github.com/Marduk4all/compressed-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/Marduk4all/compressed-pdf/actions/workflows/ci.yml)
@@ -128,7 +128,7 @@ Details, parameters and measurements: [ALGORITHMS.md](ALGORITHMS.md) · architec
 
 **Is the result searchable?** Yes, if the input PDF already has a text layer (OCR from your scanner or scan software): it is carried over invisibly, so you can search and copy text in any PDF viewer. Compressed PDF has no OCR of its own, so JPEG, PNG and TIFF inputs stay image-only.
 
-**Which PDFs can be compressed?** Scanned PDFs where each page is an image. PDFs that are already MRC-compressed or contain vector text are reported and skipped.
+**Which PDFs can be compressed?** Scanned PDFs, where each page is an image, shrink a lot. Digitally created PDFs keep their text, fonts and vector graphics; only images (reduced to the profile's resolution) and the way data is stored are optimized, so the gain is usually modest. In mixed documents the scan pages are rebuilt. Digitally signed or encrypted digital PDFs are left alone, as are files that would not get smaller. Scans that are already MRC-compressed are reported and skipped.
 
 **macOS says the app can't be opened?** It is not notarized by Apple. Allow it once in System Settings → Privacy & Security → *Open Anyway*, or run `xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"`. Details: [macOS: first start](#macos-first-start).
 

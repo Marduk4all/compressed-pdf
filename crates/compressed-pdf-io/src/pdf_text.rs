@@ -24,15 +24,15 @@ fn is_delim(b: u8) -> bool {
 }
 
 /// One instruction: operand bytes span and the operator.
-struct Instr<'a> {
+pub(crate) struct Instr<'a> {
     span: &'a [u8],
-    operands: Vec<&'a [u8]>,
-    op: &'a [u8],
+    pub(crate) operands: Vec<&'a [u8]>,
+    pub(crate) op: &'a [u8],
 }
 
 /// Splits a content stream into instructions. Inline images (`BI … ID … EI`)
 /// become a single instruction with operator `BI`.
-fn instructions(d: &[u8]) -> Vec<Instr<'_>> {
+pub(crate) fn instructions(d: &[u8]) -> Vec<Instr<'_>> {
     let mut out = Vec::new();
     let mut operands: Vec<&[u8]> = Vec::new();
     let mut start: Option<usize> = None;
@@ -133,7 +133,7 @@ fn instructions(d: &[u8]) -> Vec<Instr<'_>> {
 }
 
 /// Decodes `#xx` escapes of a name token (without the slash).
-fn name_bytes(tok: &[u8]) -> Vec<u8> {
+pub(crate) fn name_bytes(tok: &[u8]) -> Vec<u8> {
     let t = tok.strip_prefix(b"/").unwrap_or(tok);
     let mut out = Vec::with_capacity(t.len());
     let mut i = 0;
@@ -224,12 +224,23 @@ fn deref<'a>(doc: &'a Document, o: &'a Object) -> &'a Object {
     doc.dereference(o).map(|(_, o)| o).unwrap_or(o)
 }
 
-struct Collector<'a> {
+pub(crate) struct Collector<'a> {
     doc: &'a Document,
     objects: BTreeMap<u32, PdfValue>,
+    follow: bool,
 }
 
-impl Collector<'_> {
+impl<'a> Collector<'a> {
+    /// Converts one object without following its references.
+    pub(crate) fn shallow(doc: &'a Document, o: &Object) -> PdfValue {
+        Collector {
+            doc,
+            objects: BTreeMap::new(),
+            follow: false,
+        }
+        .value(o)
+    }
+
     fn dict(&mut self, d: &Dictionary) -> Vec<(Vec<u8>, PdfValue)> {
         d.iter().map(|(k, v)| (k.clone(), self.value(v))).collect()
     }
@@ -249,7 +260,9 @@ impl Collector<'_> {
                 data: s.content.clone(),
             },
             Object::Reference(id) => {
-                self.object(*id);
+                if self.follow {
+                    self.object(*id);
+                }
                 PdfValue::Ref(id.0)
             }
         }
@@ -311,6 +324,7 @@ pub(crate) fn extract(
     let mut c = Collector {
         doc,
         objects: BTreeMap::new(),
+        follow: true,
     };
     let mut font_dict = Vec::new();
     let mut strippable = BTreeSet::new();

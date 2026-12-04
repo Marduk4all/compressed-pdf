@@ -2,6 +2,7 @@
 //! the built-in profiles and compresses whole files.
 
 mod debug_dir;
+mod digital;
 mod engine;
 
 pub use debug_dir::DirDebugSink;

@@ -34,6 +34,8 @@ compressed-pdf-cli ──┐
    foreground = `ForegroundBuilder` → image with explicit mask, or color stencils.
 5. `MrcPage { size_pt, layers }` → `PdfWriter::add_page`.
 
+PDFs with at least one page that is not a scan take another route (`compressed-pdf-engine/src/digital.rs`, ADR-0010): the object graph is rewritten, images are re-encoded where that pays off, scan pages are replaced by layers.
+
 Pages run in parallel (rayon, chunks of `threads` pages), results are written in page order. A failing page is reported and skipped; a file fails only if no page succeeds. Output is written to `*.pdf.part` and renamed.
 
 ## Adding a stage variant

@@ -4,10 +4,14 @@
 //! lazily. Alpha is composited onto white, 16-bit is reduced to 8-bit.
 
 mod jpeg;
+mod pdf_doc;
 mod pdf_in;
+mod pdf_scan;
 mod pdf_text;
 mod png_in;
 mod tiff_in;
+
+pub use pdf_doc::{DigitalPage, DigitalPdf, ScanImage, open_digital};
 
 use std::path::Path;
 

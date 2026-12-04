@@ -44,6 +44,39 @@ impl Pipeline {
         &self.config
     }
 
+    /// Encodes a picture with the photo encoder (images of digital PDFs).
+    pub fn encode_picture(
+        &self,
+        img: &PageImage,
+        cancel: &CancelToken,
+    ) -> Result<EncodedImage, PageError> {
+        let mut debug = crate::debug::NoDebug;
+        let mut ctx = self.image_ctx(&mut debug, cancel);
+        st(
+            "image_encoder",
+            self.photo_encoder.encode(img, ImageRole::Photo, &mut ctx),
+        )
+    }
+
+    /// Encodes a 1-bit mask with the mask encoder.
+    pub fn encode_bitmap(
+        &self,
+        mask: &Bitmap,
+        cancel: &CancelToken,
+    ) -> Result<EncodedMask, PageError> {
+        let mut debug = crate::debug::NoDebug;
+        let mut ctx = self.image_ctx(&mut debug, cancel);
+        st("mask_encoder", self.mask_encoder.encode(mask, &mut ctx))
+    }
+
+    fn image_ctx<'a>(&self, debug: &'a mut dyn DebugSink, cancel: &'a CancelToken) -> StageCtx<'a> {
+        StageCtx {
+            dpi: Dpi::uniform(self.config.working.default_dpi),
+            debug,
+            cancel,
+        }
+    }
+
     /// Compresses one page into layers.
     pub fn run_page(
         &self,

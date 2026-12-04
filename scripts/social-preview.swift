@@ -29,7 +29,7 @@ if let icon = NSImage(contentsOf: root.appendingPathComponent("assets/icon.png")
     icon.draw(in: NSRect(x: 64, y: H - 64 - 150, width: 150, height: 150))
 }
 text("Compressed PDF", 232, CGFloat(H) - 145, 50, .white, .heavy)
-text("Smart MRC compression", 236, CGFloat(H) - 190, 30, rgb(255, 225, 205), .semibold)
+text("Advanced smart MRC compression", 236, CGFloat(H) - 190, 27, rgb(255, 225, 205), .semibold)
 text("Scanned documents 10–50× smaller.\nText stays sharp, colors and photos stay.\nFree, open source, offline.", 64, 90, 30, rgb(255, 255, 255, 0.95), .medium)
 // Ausschnitte: Standard (oben) gegen Compressed PDF (unten)
 let cmp = root.appendingPathComponent("docs/images/comparison")

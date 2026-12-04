@@ -82,14 +82,23 @@ Exit code: 0 = all files fine, 1 = at least one file or page failed, 2 = usage e
 | JPEG | resolution from JFIF or EXIF; otherwise 300 dpi is assumed |
 | PNG | resolution from the pHYs chunk |
 | TIFF | multi-page; 1-bit, gray, RGB |
-| PDF | scanned PDFs where each page is one image (JPEG, Flate or CCITT G4); an existing text layer (OCR) is kept. JBIG2/JPEG 2000 images, password-protected PDFs and pages with vector text or several stacked images (already MRC-compressed) are reported and skipped. |
+| PDF | scanned or digitally created, see [PDF documents](#pdf-documents) |
+
+## PDF documents
+
+What happens depends on the content:
+
+- **Scanned PDFs** (each page is one image: JPEG, Flate or CCITT G4) are rebuilt as layers and usually shrink a lot. An existing text layer (OCR) is kept.
+- **Digitally created PDFs** keep their text, fonts and vector graphics; nothing is rendered. Only images (reduced to the profile's resolution where larger) and the way data is stored are optimized, so the gain is usually modest, especially for pure text documents. Links, bookmarks and form fields stay.
+- **Mixed documents** are handled the same way, and clean scan pages in them are rebuilt as layers. Scans with annotations, bookmarks or form fields, rotated scan pages and images that do not fill the page count as mixed too.
+- **Left alone, with a message:** digitally signed PDFs and encrypted digital PDFs (rewriting would break the signature or remove the protection), PDFs that need a password, and files that would not get smaller. In scanned PDFs, JBIG2 and JPEG 2000 images and pages made of several stacked images (already MRC-compressed) are not supported.
 
 ## Tips
 
 - **Text looks too thin or broken:** try binarizer `sauvola` (settings → binarizer) for shadows or uneven lighting.
 - **A photo is treated as text:** report it with the debug images (`--debug-dir`), if you're allowed to share the document.
 - **Blank pages** keep their background (paper tone, folds). To remove them set `blank_pages = "drop"` under `pdf`.
-- **Searchable text:** a text layer (OCR) of an input PDF is carried over invisibly. Option `text_layer` under `pdf`: `"keep"` (default; drops embedded font programs where that is safe, smallest), `"keep-fonts"` (keeps them), `"drop"` (removes the text layer). There is no OCR of its own: image inputs stay image-only.
+- **Searchable text:** digital PDFs keep their text; a text layer (OCR) of a scanned PDF is carried over invisibly. Option `text_layer` under `pdf`, for scanned PDFs: `"keep"` (default; drops embedded font programs where that is safe, smallest), `"keep-fonts"` (keeps them), `"drop"` (removes the text layer). There is no OCR of its own: image inputs stay image-only.
 
 ## Privacy
 

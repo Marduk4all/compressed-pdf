@@ -1,6 +1,6 @@
 # Compressed PDF
 
-**Intelligente MRC-Kompression für gescannte Dokumente: PDFs 10–50× kleiner, Text bleibt scharf, Farben, Stempel und Fotos bleiben erhalten. Kostenlos, Open Source und offline.**
+**Advanced Smart MRC Compression für gescannte Dokumente: PDFs 10–50× kleiner, Text bleibt scharf, Farben, Stempel und Fotos bleiben erhalten. Kostenlos, Open Source und offline.**
 
 [![Release](https://img.shields.io/github/v/release/Marduk4all/compressed-pdf)](https://github.com/Marduk4all/compressed-pdf/releases/latest)
 [![CI](https://github.com/Marduk4all/compressed-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/Marduk4all/compressed-pdf/actions/workflows/ci.yml)
@@ -128,7 +128,7 @@ Details, Parameter und Messwerte: [ALGORITHMS.md](ALGORITHMS.md) · Aufbau: [ARC
 
 **Ist das Ergebnis durchsuchbar?** Ja, wenn das Eingabe-PDF schon eine Textschicht hat (OCR aus Scanner oder Scan-Software): Sie wird unsichtbar übernommen, Text lässt sich in jedem PDF-Programm suchen und kopieren. Eine eigene Texterkennung hat Compressed PDF nicht; JPEG-, PNG- und TIFF-Eingaben bleiben daher reine Bilder.
 
-**Welche PDFs lassen sich komprimieren?** Gescannte PDFs, bei denen jede Seite ein Bild ist. Bereits MRC-komprimierte PDFs oder PDFs mit Vektortext werden gemeldet und übersprungen.
+**Welche PDFs lassen sich komprimieren?** Gescannte PDFs, bei denen jede Seite ein Bild ist, werden stark verkleinert. Digital erzeugte PDFs behalten Text, Schriften und Vektorgrafik; verkleinert werden nur Bilder (je nach Profil auch in der Auflösung) und die Datenspeicherung, der Gewinn ist daher meist bescheiden. In gemischten Dokumenten werden die Scanseiten neu aufgebaut. Digital signierte oder verschlüsselte digitale PDFs bleiben unangetastet, ebenso Dateien, die nicht kleiner würden. Bereits MRC-komprimierte Scans werden gemeldet und übersprungen.
 
 **macOS lässt die App nicht öffnen?** Sie ist nicht von Apple notarisiert. Einmal unter Systemeinstellungen → Datenschutz & Sicherheit → *Dennoch öffnen* freigeben oder `xattr -dr com.apple.quarantine "/Applications/Compressed PDF.app"` ausführen. Details: [macOS: erster Start](#macos-erster-start).
 

@@ -49,7 +49,7 @@ pub struct DocumentMeta {
 }
 
 #[derive(Clone, Copy)]
-enum Entry {
+pub(crate) enum Entry {
     Free,
     Offset(u64),
     InStream { stream: u32, index: u32 },
@@ -65,8 +65,8 @@ pub struct PdfWriter<W: Write> {
     out: W,
     pos: u64,
     hash: Sha256,
-    opts: WriterOptions,
-    entries: Vec<Entry>,
+    pub(crate) opts: WriterOptions,
+    pub(crate) entries: Vec<Entry>,
     /// Serialized non-stream objects waiting for an object stream.
     pending: Vec<(u32, Vec<u8>)>,
     page_ids: Vec<u32>,
@@ -78,6 +78,15 @@ pub struct PdfWriter<W: Write> {
 
 impl<W: Write> PdfWriter<W> {
     pub fn new(out: W, opts: WriterOptions) -> Result<Self, PdfError> {
+        let version = if opts.object_streams { "1.5" } else { "1.4" };
+        Self::with_version(out, opts, version)
+    }
+
+    pub(crate) fn with_version(
+        out: W,
+        opts: WriterOptions,
+        version: &str,
+    ) -> Result<Self, PdfError> {
         let mut w = PdfWriter {
             out,
             pos: 0,
@@ -89,31 +98,26 @@ impl<W: Write> PdfWriter<W> {
             page_ids: Vec::new(),
             copied: BTreeMap::new(),
         };
-        let version: &[u8] = if w.opts.object_streams {
-            b"1.5"
-        } else {
-            b"1.4"
-        };
         w.emit(b"%PDF-")?;
-        w.emit(version)?;
+        w.emit(version.as_bytes())?;
         w.emit(b"\n%\xE2\xE3\xCF\xD3\n")?;
         Ok(w)
     }
 
-    fn emit(&mut self, b: &[u8]) -> Result<(), PdfError> {
+    pub(crate) fn emit(&mut self, b: &[u8]) -> Result<(), PdfError> {
         self.out.write_all(b)?;
         self.hash.update(b);
         self.pos += b.len() as u64;
         Ok(())
     }
 
-    fn alloc(&mut self) -> u32 {
+    pub(crate) fn alloc(&mut self) -> u32 {
         self.entries.push(Entry::Free);
         (self.entries.len() - 1) as u32
     }
 
     /// Writes an indirect non-stream object (or queues it for an object stream).
-    fn put(&mut self, id: u32, obj: &Obj) -> Result<(), PdfError> {
+    pub(crate) fn put(&mut self, id: u32, obj: &Obj) -> Result<(), PdfError> {
         if self.opts.object_streams {
             self.pending.push((id, obj.to_bytes()));
             Ok(())
@@ -127,7 +131,12 @@ impl<W: Write> PdfWriter<W> {
     }
 
     /// Writes a stream object directly.
-    fn put_stream(&mut self, id: u32, mut dict: Dict, data: &[u8]) -> Result<(), PdfError> {
+    pub(crate) fn put_stream(
+        &mut self,
+        id: u32,
+        mut dict: Dict,
+        data: &[u8],
+    ) -> Result<(), PdfError> {
         self.entries[id as usize] = Entry::Offset(self.pos);
         dict.set("Length", Obj::Int(data.len() as i64));
         let mut b = format!("{id} 0 obj\n").into_bytes();
@@ -234,8 +243,9 @@ impl<W: Write> PdfWriter<W> {
         Ok(id)
     }
 
-    /// Writes one page (its images immediately, its dictionary later).
-    pub fn add_page(&mut self, page: &MrcPage) -> Result<(), PdfError> {
+    /// Writes the images of a page's layers; returns its content stream and
+    /// resources.
+    pub(crate) fn layers(&mut self, page: &MrcPage) -> Result<(Vec<u8>, Dict), PdfError> {
         let mut content = Vec::new();
         let mut xobjects = Dict::new();
         let mut n = 0;
@@ -300,10 +310,6 @@ impl<W: Write> PdfWriter<W> {
                 }
             }
         }
-        let cid = self.alloc();
-        let data = mrc_flate(&content);
-        self.put_stream(cid, Dict::new().with("Filter", name("FlateDecode")), &data)?;
-        let pid = self.alloc();
         let mut res = Dict::new();
         if !xobjects.0.is_empty() {
             res.set("XObject", Obj::Dict(xobjects));
@@ -311,6 +317,16 @@ impl<W: Write> PdfWriter<W> {
         for (k, v) in extra_resources {
             res.set(&k, v);
         }
+        Ok((content, res))
+    }
+
+    /// Writes one page (its images immediately, its dictionary later).
+    pub fn add_page(&mut self, page: &MrcPage) -> Result<(), PdfError> {
+        let (content, res) = self.layers(page)?;
+        let cid = self.alloc();
+        let data = mrc_flate(&content);
+        self.put_stream(cid, Dict::new().with("Filter", name("FlateDecode")), &data)?;
+        let pid = self.alloc();
         let pd = Dict::new()
             .with("Type", name("Page"))
             .with("Parent", Obj::Ref(PAGES))
@@ -398,6 +414,12 @@ impl<W: Write> PdfWriter<W> {
         Ok(id)
     }
 
+    /// Flushes and returns the sink.
+    pub(crate) fn into_sink(mut self) -> Result<W, PdfError> {
+        self.out.flush()?;
+        Ok(self.out)
+    }
+
     /// Writes catalog, page tree, info and cross-reference data. Returns the sink.
     pub fn finish(mut self, meta: &DocumentMeta) -> Result<W, PdfError> {
         if self.page_ids.is_empty() {
@@ -434,15 +456,15 @@ impl<W: Write> PdfWriter<W> {
 
         if self.opts.object_streams {
             self.write_object_streams()?;
-            self.write_xref_stream(info_id)?;
+            self.write_xref_stream(CATALOG, Some(info_id))?;
         } else {
-            self.write_classic_xref(info_id)?;
+            self.write_classic_xref(CATALOG, Some(info_id))?;
         }
         self.out.flush()?;
         Ok(self.out)
     }
 
-    fn write_object_streams(&mut self) -> Result<(), PdfError> {
+    pub(crate) fn write_object_streams(&mut self) -> Result<(), PdfError> {
         let pending = std::mem::take(&mut self.pending);
         for chunk in pending.chunks(OBJSTM_CHUNK) {
             let sid = self.alloc();
@@ -475,7 +497,11 @@ impl<W: Write> PdfWriter<W> {
         Obj::Array(vec![Obj::Hex(id.clone()), Obj::Hex(id)])
     }
 
-    fn write_xref_stream(&mut self, info_id: u32) -> Result<(), PdfError> {
+    pub(crate) fn write_xref_stream(
+        &mut self,
+        root: u32,
+        info: Option<u32>,
+    ) -> Result<(), PdfError> {
         let xid = self.alloc();
         let xpos = self.pos;
         self.entries[xid as usize] = Entry::Offset(xpos);
@@ -491,19 +517,25 @@ impl<W: Write> PdfWriter<W> {
             rows.extend_from_slice(&a.to_be_bytes());
             rows.extend_from_slice(&b.to_be_bytes());
         }
-        let d = Dict::new()
+        let mut d = Dict::new()
             .with("Type", name("XRef"))
             .with("Size", Obj::Int(self.entries.len() as i64))
             .with("W", Obj::Array(vec![Obj::Int(1), Obj::Int(4), Obj::Int(2)]))
-            .with("Root", Obj::Ref(CATALOG))
-            .with("Info", Obj::Ref(info_id))
+            .with("Root", Obj::Ref(root))
             .with("ID", self.doc_id())
             .with("Filter", name("FlateDecode"));
+        if let Some(i) = info {
+            d.set("Info", Obj::Ref(i));
+        }
         self.put_stream(xid, d, &mrc_flate(&rows))?;
         self.emit(format!("startxref\n{xpos}\n%%EOF\n").as_bytes())
     }
 
-    fn write_classic_xref(&mut self, info_id: u32) -> Result<(), PdfError> {
+    pub(crate) fn write_classic_xref(
+        &mut self,
+        root: u32,
+        info: Option<u32>,
+    ) -> Result<(), PdfError> {
         let xpos = self.pos;
         let mut t = format!("xref\n0 {}\n", self.entries.len());
         for e in &self.entries {
@@ -512,11 +544,13 @@ impl<W: Write> PdfWriter<W> {
                 _ => t.push_str("0000000000 65535 f \n"),
             }
         }
-        let trailer = Dict::new()
+        let mut trailer = Dict::new()
             .with("Size", Obj::Int(self.entries.len() as i64))
-            .with("Root", Obj::Ref(CATALOG))
-            .with("Info", Obj::Ref(info_id))
+            .with("Root", Obj::Ref(root))
             .with("ID", self.doc_id());
+        if let Some(i) = info {
+            trailer.set("Info", Obj::Ref(i));
+        }
         let mut b = t.into_bytes();
         b.extend_from_slice(b"trailer\n");
         Obj::Dict(trailer).write_to(&mut b);
@@ -530,12 +564,12 @@ fn rgb_op(c: LayerColor) -> String {
     format!("{} {} {} rg ", f(c[0]), f(c[1]), f(c[2]))
 }
 
-fn mrc_flate(data: &[u8]) -> Vec<u8> {
+pub(crate) fn mrc_flate(data: &[u8]) -> Vec<u8> {
     miniz_oxide::deflate::compress_to_vec_zlib(data, 9)
 }
 
 /// Bytes to a `String` with one char per byte (names keep arbitrary bytes;
 /// the serializer escapes everything outside printable ASCII).
-fn latin1(b: &[u8]) -> String {
+pub(crate) fn latin1(b: &[u8]) -> String {
     b.iter().map(|&c| c as char).collect()
 }
